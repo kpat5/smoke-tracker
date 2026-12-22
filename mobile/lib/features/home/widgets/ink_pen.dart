@@ -63,6 +63,26 @@ class InkPen {
     fill,
   );
 
+  /// A box [halfWidth] and [halfHeight] either side of [center].
+  void box(
+    Offset center,
+    double halfWidth,
+    double halfHeight, {
+    double width = lineWidth,
+    Color? color = ink,
+    Color? fill,
+  }) => polygon(
+    [
+      center + Offset(-halfWidth, -halfHeight),
+      center + Offset(halfWidth, -halfHeight),
+      center + Offset(halfWidth, halfHeight),
+      center + Offset(-halfWidth, halfHeight),
+    ],
+    width: width,
+    color: color,
+    fill: fill,
+  );
+
   /// An arm or leg: two bones with a softly rounded joint.
   void limb(Offset root, Offset joint, Offset end) {
     final a = _nudge(root), b = _nudge(joint), c = _nudge(end);
@@ -125,10 +145,17 @@ class InkPen {
     );
   }
 
-  /// Runs [draw] in a coordinate space moved to [origin] and turned by [angle].
-  void within(Offset origin, double angle, VoidCallback draw) {
+  /// Runs [draw] in a coordinate space moved to [origin] and turned by [angle],
+  /// mirrored when [flip] is -1.
+  void within(
+    Offset origin,
+    double angle,
+    VoidCallback draw, {
+    double flip = 1,
+  }) {
     canvas.save();
     canvas.translate(origin.dx, origin.dy);
+    canvas.scale(flip, 1);
     canvas.rotate(angle);
     draw();
     canvas.restore();

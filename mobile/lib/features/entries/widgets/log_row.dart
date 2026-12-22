@@ -20,10 +20,6 @@ class LogRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    final triggerLabel = entry.triggerTag == TriggerTag.custom
-        ? (entry.customTagLabel ?? entry.triggerTag.label(l10n))
-        : entry.triggerTag.label(l10n);
-
     return AppCard(
       onTap: onTap,
       child: Row(
@@ -41,7 +37,10 @@ class LogRow extends StatelessWidget {
                 ),
                 if (entry.triggerTag != TriggerTag.none) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(triggerLabel, style: theme.textTheme.labelSmall),
+                  Text(
+                    entry.triggerTag.label(l10n, entry.customTagLabel),
+                    style: theme.textTheme.labelSmall,
+                  ),
                 ],
               ],
             ),

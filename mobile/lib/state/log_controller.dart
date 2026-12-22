@@ -2,32 +2,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/constants/trigger_tag.dart';
-import '../data/mock/mock_seed_data.dart';
+import '../data/seed_data.dart';
 import '../models/log_entry.dart';
+import '../models/stats_summary.dart';
 import 'providers.dart';
-import 'stats_controller.dart';
 import 'user_controller.dart';
 
 const _uuid = Uuid();
 
-/// Today's log entries (newest first), used by Home.
-final todayLogsProvider = FutureProvider.autoDispose<List<LogEntry>>((
-  ref,
-) async {
-  final now = DateTime.now();
-  final start = DateTime(now.year, now.month, now.day);
-  final end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-  return ref.watch(logRepositoryProvider).getLogs(from: start, to: end);
-});
+/// Every log, newest first. Home and Stats are worked out from this list, so
+/// it is the only thing to refresh when a log changes.
+final entriesProvider = FutureProvider.autoDispose<List<LogEntry>>(
+  (ref) => ref.watch(appDatabaseProvider).allLogs(),
+);
 
-/// Full history for the Entries tab (newest first).
-final entriesProvider = FutureProvider.autoDispose<List<LogEntry>>((ref) async {
-  final now = DateTime.now();
-  final end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-  return ref
-      .watch(logRepositoryProvider)
-      .getLogs(from: DateTime(2000), to: end);
-});
+/// Stats for one range.
+final statsProvider = Provider.autoDispose
+    .family<AsyncValue<StatsSummary>, StatsRange>(
+      (ref, range) => ref
+          .watch(entriesProvider)
+          .whenData(
+            (logs) => StatsSummary.of(logs, range, now: DateTime.now()),
+          ),
+    );
 
 /// A one-off price override for the next quick log (e.g. this cigarette was
 /// from a different, pricier pack). Null means "use the profile's default
@@ -42,11 +39,11 @@ final quickLogPriceOverrideProvider = StateProvider.autoDispose<double?>(
 /// quick log, never changes what future logs default to.
 final quickLogTriggerProvider =
     StateProvider.autoDispose<(TriggerTag, String?)>(
-  (ref) => (TriggerTag.none, null),
-);
+      (ref) => (TriggerTag.none, null),
+    );
 
 /// Write actions for log entries. Centralizes cost-snapshotting and refreshes
-/// every dependent view (Home, Entries, Stats) after each change.
+/// the entries after each change.
 class LogActions {
   LogActions(this._ref);
 
@@ -67,35 +64,29 @@ class LogActions {
     final profile = await _ref.read(userProfileProvider.future);
     final entry = LogEntry(
       logId: _uuid.v4(),
-      userId: mockUserId,
+      userId: localUserId,
       occurredAt: occurredAt,
       loggedAt: DateTime.now(),
       costSnapshot: costOverride ?? profile.costPerCigarette,
       currencySnapshot: profile.currencySymbol,
       triggerTag: trigger,
-      customTagLabel: trigger == TriggerTag.custom ? customTagLabel : null,
+      customTagLabel: customTagLabel,
       note: note,
       createdVia: createdVia,
     );
-    final created = await _ref.read(logRepositoryProvider).createLog(entry);
-    _invalidate();
-    return created;
+    await _ref.read(appDatabaseProvider).addLog(entry);
+    _ref.invalidate(entriesProvider);
+    return entry;
   }
 
   Future<void> updateLog(LogEntry entry) async {
-    await _ref.read(logRepositoryProvider).updateLog(entry);
-    _invalidate();
+    await _ref.read(appDatabaseProvider).updateLog(entry);
+    _ref.invalidate(entriesProvider);
   }
 
   Future<void> deleteLog(String logId) async {
-    await _ref.read(logRepositoryProvider).deleteLog(logId);
-    _invalidate();
-  }
-
-  void _invalidate() {
-    _ref.invalidate(todayLogsProvider);
+    await _ref.read(appDatabaseProvider).deleteLog(logId);
     _ref.invalidate(entriesProvider);
-    _ref.invalidate(statsProvider);
   }
 }
 

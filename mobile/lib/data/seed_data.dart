@@ -1,21 +1,20 @@
 import 'package:uuid/uuid.dart';
 
-import '../../core/constants/personality.dart';
-import '../../core/constants/roast_intensity.dart';
-import '../../core/constants/trigger_tag.dart';
-import '../../models/log_entry.dart';
-import '../../models/user_profile.dart';
+import '../core/constants/personality.dart';
+import '../core/constants/roast_intensity.dart';
+import '../core/constants/trigger_tag.dart';
+import '../models/log_entry.dart';
+import '../models/user_profile.dart';
 
-/// Stand-in user id used until Cognito auth is wired up.
-const String mockUserId = 'mock-user';
+/// Owner of every entry until there are accounts.
+const String localUserId = 'mock-user';
 
 const _uuid = Uuid();
 
 /// Default profile seeded before onboarding exists.
 ///
 /// packPrice 300 / 20 per pack ⇒ ₹15 per cigarette, matching the mockup.
-UserProfile buildSeedProfile({DateTime? now}) {
-  final current = now ?? DateTime.now();
+UserProfile buildSeedProfile(DateTime now) {
   return UserProfile(
     currencyCode: 'INR',
     currencySymbol: '₹',
@@ -24,7 +23,7 @@ UserProfile buildSeedProfile({DateTime? now}) {
     personality: Personality.excited,
     roastIntensity: RoastIntensity.medium,
     timezone: 'Asia/Kolkata',
-    createdAt: current.subtract(const Duration(days: 30)),
+    createdAt: now.subtract(const Duration(days: 30)),
   );
 }
 
@@ -57,20 +56,21 @@ const List<(int, int, int, TriggerTag)> _schedule = [
 
 /// Seed log entries spread over the past week so Home/Entries/Stats are
 /// populated on first launch.
-List<LogEntry> buildSeedLogs(UserProfile profile, {DateTime? now}) {
-  final current = now ?? DateTime.now();
-  final startOfToday =
-      DateTime(current.year, current.month, current.day);
+List<LogEntry> buildSeedLogs(UserProfile profile, DateTime now) {
   final cost = profile.costPerCigarette;
 
   return _schedule.map((row) {
     final (dayOffset, hour, minute, tag) = row;
-    final occurredAt = startOfToday
-        .subtract(Duration(days: dayOffset))
-        .add(Duration(hours: hour, minutes: minute));
+    final occurredAt = DateTime(
+      now.year,
+      now.month,
+      now.day - dayOffset,
+      hour,
+      minute,
+    );
     return LogEntry(
       logId: _uuid.v4(),
-      userId: mockUserId,
+      userId: localUserId,
       occurredAt: occurredAt,
       loggedAt: occurredAt,
       costSnapshot: cost,

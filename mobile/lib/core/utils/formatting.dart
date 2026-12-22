@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// Currency and date/time formatting helpers.
@@ -38,13 +39,11 @@ abstract final class Formatting {
     DateTime? now,
   }) {
     final current = now ?? DateTime.now();
-    final today = DateTime(current.year, current.month, current.day);
-    final day = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
-    final diffDays = today.difference(day).inDays;
     final timePart = time(occurredAt);
 
-    if (diffDays == 0) return timePart;
-    if (diffDays == 1) return '$yesterdayLabel, $timePart';
+    if (DateUtils.isSameDay(occurredAt, current)) return timePart;
+    final yesterday = DateUtils.addDaysToDate(current, -1);
+    if (DateUtils.isSameDay(occurredAt, yesterday)) return '$yesterdayLabel, $timePart';
     return '${DateFormat.MMMd().format(occurredAt)}, $timePart';
   }
 }

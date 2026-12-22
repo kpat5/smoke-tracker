@@ -28,7 +28,6 @@
   },
 
   "quickLogTitle": "Log a cigarette",
-  "quickLogMoreOptions": "More options",
   "quickLogTimeLabel": "Time",
   "quickLogEarlierToday": "Earlier today",
   "quickLogYesterday": "Yesterday",
@@ -41,7 +40,6 @@
   "actionSave": "Save",
   "actionCancel": "Cancel",
   "actionDelete": "Delete",
-  "actionEdit": "Edit",
   "actionUndo": "Undo",
   "comingSoon": "Coming soon",
   "snackLogged": "Logged.",
@@ -77,7 +75,6 @@
   "settingsSectionTracking": "Tracking",
   "settingsSectionMascot": "Mascot",
   "settingsSectionData": "Data",
-  "settingsCurrency": "Currency",
   "settingsPackPrice": "Pack price",
   "settingsCigarettesPerPack": "Cigarettes per pack",
   "settingsCostSnapshotNote": "Past entries keep their original cost. Changes apply to new logs only.",

@@ -1,11 +1,7 @@
 import '../core/constants/personality.dart';
 import '../core/constants/roast_intensity.dart';
 
-/// The user's profile — mirrors the `Users` table in the backend schema.
-///
-/// Immutable; use [copyWith] to derive updated copies. JSON keys match the
-/// documented DynamoDB field names so the future HTTP repository can map
-/// directly with no translation layer.
+/// The user's profile.
 class UserProfile {
   const UserProfile({
     required this.currencyCode,
@@ -31,51 +27,20 @@ class UserProfile {
   double get costPerCigarette =>
       cigarettesPerPack == 0 ? 0 : packPrice / cigarettesPerPack;
 
+  /// A copy with any of the settings the user can change replaced.
   UserProfile copyWith({
-    String? currencyCode,
-    String? currencySymbol,
     double? packPrice,
     int? cigarettesPerPack,
     Personality? personality,
     RoastIntensity? roastIntensity,
-    String? timezone,
-    DateTime? createdAt,
-  }) {
-    return UserProfile(
-      currencyCode: currencyCode ?? this.currencyCode,
-      currencySymbol: currencySymbol ?? this.currencySymbol,
-      packPrice: packPrice ?? this.packPrice,
-      cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
-      personality: personality ?? this.personality,
-      roastIntensity: roastIntensity ?? this.roastIntensity,
-      timezone: timezone ?? this.timezone,
-      createdAt: createdAt ?? this.createdAt,
-    );
-  }
-
-  factory UserProfile.fromJson(Map<String, dynamic> json) {
-    return UserProfile(
-      currencyCode: json['currencyCode'] as String,
-      currencySymbol: json['currencySymbol'] as String,
-      packPrice: (json['packPrice'] as num).toDouble(),
-      cigarettesPerPack: (json['cigarettesPerPack'] as num).toInt(),
-      personality: Personality.fromWire(json['personality'] as String),
-      roastIntensity: RoastIntensity.fromWire(json['roastIntensity'] as String),
-      timezone: json['timezone'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'currencyCode': currencyCode,
-      'currencySymbol': currencySymbol,
-      'packPrice': packPrice,
-      'cigarettesPerPack': cigarettesPerPack,
-      'personality': personality.wireValue,
-      'roastIntensity': roastIntensity.wireValue,
-      'timezone': timezone,
-      'createdAt': createdAt.toIso8601String(),
-    };
-  }
+  }) => UserProfile(
+    currencyCode: currencyCode,
+    currencySymbol: currencySymbol,
+    packPrice: packPrice ?? this.packPrice,
+    cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
+    personality: personality ?? this.personality,
+    roastIntensity: roastIntensity ?? this.roastIntensity,
+    timezone: timezone,
+    createdAt: createdAt,
+  );
 }

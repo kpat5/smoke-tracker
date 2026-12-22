@@ -7,14 +7,15 @@ import '../models/stats_summary.dart';
 /// Maps enum values to their localized display labels. Kept in the UI layer so
 /// the enums themselves stay free of `AppLocalizations` / `BuildContext`.
 extension TriggerTagLabel on TriggerTag {
-  String label(AppLocalizations l10n) => switch (this) {
+  /// [custom] is the user's own name for a [TriggerTag.custom] tag.
+  String label(AppLocalizations l10n, [String? custom]) => switch (this) {
     TriggerTag.stress => l10n.triggerStress,
     TriggerTag.boredom => l10n.triggerBoredom,
     TriggerTag.social => l10n.triggerSocial,
     TriggerTag.afterMeal => l10n.triggerAfterMeal,
     TriggerTag.coffee => l10n.triggerCoffee,
     TriggerTag.alcohol => l10n.triggerAlcohol,
-    TriggerTag.custom => l10n.triggerCustom,
+    TriggerTag.custom => custom ?? l10n.triggerCustom,
     TriggerTag.none => l10n.triggerNone,
   };
 }

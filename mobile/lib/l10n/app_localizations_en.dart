@@ -50,9 +50,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickLogTitle => 'Log a cigarette';
 
   @override
-  String get quickLogMoreOptions => 'More options';
-
-  @override
   String get quickLogTimeLabel => 'Time';
 
   @override
@@ -84,9 +81,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionDelete => 'Delete';
-
-  @override
-  String get actionEdit => 'Edit';
 
   @override
   String get actionUndo => 'Undo';
@@ -170,9 +164,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionData => 'Data';
-
-  @override
-  String get settingsCurrency => 'Currency';
 
   @override
   String get settingsPackPrice => 'Pack price';

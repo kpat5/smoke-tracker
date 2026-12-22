@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Nothing uses drift's manager API, and it is half the generated code.
+          generate_manager: false
