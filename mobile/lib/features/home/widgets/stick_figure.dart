@@ -171,6 +171,30 @@ class StickFigure {
     });
   }
 
+  /// A lit cigarette in the corner of the mouth, tilted up by [angle].
+  /// [length] beyond the usual adds a holder.
+  void drawCigarette(
+    InkPen pen, {
+    Offset look = Offset.zero,
+    double angle = 0.12,
+    double length = 20,
+  }) => onHead(pen, () {
+    pen.canvas.translate(pose.facing * 10 + look.dx, 10 + look.dy);
+    pen.canvas.scale(pose.facing, 1);
+    pen.canvas.rotate(-angle);
+    void segment(double from, double to, double width, Color color) =>
+        pen.stroke(
+          [Offset(from, 0), Offset(to, 0)],
+          width: width,
+          color: color,
+          wobble: 0.15,
+        );
+    segment(0, length, 6.6, InkPen.ink);
+    if (length > 20) segment(0, length - 14, 2.4, AppColors.card);
+    segment(length - 14, length - 1, 3.4, AppColors.card);
+    segment(length - 1, length, 3.4, AppColors.accent);
+  });
+
   void _drawFace(InkPen pen, Face face) {
     final center = Offset(pose.facing * 6, 0) + face.look;
     if (face.blush > 0) {

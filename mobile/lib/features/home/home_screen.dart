@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/trigger_tag.dart';
 import '../../core/localization_labels.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatting.dart';
 import '../../l10n/app_localizations.dart';
@@ -15,12 +18,13 @@ import '../../widgets/edit_number_dialog.dart';
 import '../../widgets/trigger_picker.dart';
 import '../quick_log/log_editor_sheet.dart';
 import 'widgets/animated_mascot.dart';
-import 'widgets/stat_tile.dart';
+import 'widgets/persona_acts.dart';
+import 'widgets/tally_marks.dart';
 
-/// Home tab: the persona's full-width stage as a hero, today's two numbers, and
-/// the one-tap log CTA. Content is balanced down the full height so there is no dead
-/// space; it scrolls on short screens. Per the design doc there is no
-/// recent-entries list here.
+/// Home tab as one picture: the persona's line and smoke fill the sky, their
+/// scene plays on the horizon, and today's numbers and the one-tap log button
+/// sit on the ground below. It scrolls on short screens. Per the design doc
+/// there is no recent-entries list here.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -30,18 +34,15 @@ class HomeScreen extends ConsumerWidget {
     final todayAsync = ref.watch(todayLogsProvider);
 
     return Scaffold(
-      body: SafeArea(
-        child: profileAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (profile) {
-            final logs = todayAsync.valueOrNull ?? const <LogEntry>[];
-            final count = logs.length;
-            final spend =
-                logs.fold<double>(0, (sum, e) => sum + e.costSnapshot);
-            return _HomeBody(profile: profile, count: count, spend: spend);
-          },
-        ),
+      body: profileAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => SafeArea(child: Center(child: Text('$e'))),
+        data: (profile) {
+          final logs = todayAsync.valueOrNull ?? const <LogEntry>[];
+          final count = logs.length;
+          final spend = logs.fold<double>(0, (sum, e) => sum + e.costSnapshot);
+          return _HomeBody(profile: profile, count: count, spend: spend);
+        },
       ),
     );
   }
@@ -58,8 +59,8 @@ class _HomeBody extends ConsumerWidget {
   final int count;
   final double spend;
 
-  /// Side margin for everything except the persona, which runs edge to edge.
-  static const _gutter = EdgeInsets.symmetric(horizontal: AppSpacing.md);
+  /// Screen height that Home fills with no room to spare.
+  static const double _compactHeight = 600;
 
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -126,139 +127,287 @@ class _HomeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final act = PersonaAct.of(profile.personality);
     final priceOverride = ref.watch(quickLogPriceOverrideProvider);
     final price = priceOverride ?? profile.costPerCigarette;
     final (triggerTag, triggerCustomLabel) = ref.watch(quickLogTriggerProvider);
-    final triggerLabel = triggerTag == TriggerTag.custom
-        ? (triggerCustomLabel ?? triggerTag.label(l10n))
-        : triggerTag.label(l10n);
+    final triggerLabel = switch (triggerTag) {
+      TriggerTag.none => l10n.quickLogTriggerLabel,
+      TriggerTag.custom => triggerCustomLabel ?? triggerTag.label(l10n),
+      _ => triggerTag.label(l10n),
+    };
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: _gutter,
-                      child: Text(
-                        l10n.appTitle,
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Hero persona, edge to edge, + reactive line.
-                    SizedBox(
-                      height: AnimatedMascot.heightFor(constraints.biggest),
-                      child: AnimatedMascot(
-                        personality: profile.personality,
-                        count: count,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Padding(
-                      padding: _gutter,
-                      child: Text(
-                        MascotCopy.homeLine(
-                          personality: profile.personality,
-                          intensity: profile.roastIntensity,
-                          count: count,
-                        ),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    const Spacer(),
-
-                    // Flat stats.
-                    Padding(
-                      padding: _gutter,
-                      child: Row(
+    return ColoredBox(
+      color: act.skyColor,
+      child: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final stageHeight = AnimatedMascot.heightFor(constraints.biggest);
+            // Taller phones get more sky for the smoke to climb.
+            final extraSky = math.max(
+              0.0,
+              (constraints.maxHeight - _compactHeight) / 2,
+            );
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Sky: the persona's line, with their smoke behind it.
+                      Stack(
                         children: [
-                          Expanded(
-                            child: StatTile(
-                              label: l10n.statTodayLabel,
-                              value: '$count',
-                              flat: true,
+                          Positioned.fill(
+                            child: AnimatedMascot(
+                              personality: profile.personality,
+                              count: count,
+                              stageHeight: stageHeight,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.lg),
-                          Expanded(
-                            child: StatTile(
-                              label: l10n.statSpentTodayLabel,
-                              value: Formatting.cost(spend, profile.currencySymbol),
-                              flat: true,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.md,
+                              AppSpacing.lg,
+                              0,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-
-                    // Actions anchored near the bottom.
-                    Padding(
-                      padding: _gutter,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: TextButton.icon(
-                              onPressed: () => _editPrice(context, ref, price),
-                              icon: const Icon(Icons.edit_outlined, size: 16),
-                              label: Text(
-                                l10n.quickLogPriceLabel(
-                                  Formatting.cost(price, profile.currencySymbol),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.appTitle,
+                                  style: theme.textTheme.titleMedium,
                                 ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Flexible(
-                            child: TextButton.icon(
-                              onPressed: () => _editTrigger(
-                                context,
-                                ref,
-                                triggerTag,
-                                triggerCustomLabel,
-                              ),
-                              icon: const Icon(Icons.edit_outlined, size: 16),
-                              label: Text(
-                                triggerLabel,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                                const SizedBox(height: AppSpacing.sm),
+                                _PersonaLine(
+                                  MascotCopy.homeLine(
+                                    personality: profile.personality,
+                                    intensity: profile.roastIntensity,
+                                    count: count,
+                                  ),
+                                ),
+                                SizedBox(height: extraSky + stageHeight),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    Padding(
-                      padding: _gutter,
-                      child: ElevatedButton(
-                        onPressed: () => _logNow(context, ref),
-                        child: Text(l10n.ctaJustSmoked),
+
+                      // Ground: the floor of the scene carries on to the bottom.
+                      Expanded(
+                        child: ColoredBox(
+                          color: act.floorColor,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _Figure(
+                                      value: '$count',
+                                      label: l10n.statTodayLabel,
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(child: TallyMarks(count: count)),
+                                    const SizedBox(width: AppSpacing.md),
+                                    _Figure(
+                                      value: Formatting.cost(
+                                        spend,
+                                        profile.currencySymbol,
+                                      ),
+                                      label: l10n.statSpentTodayLabel,
+                                      alignEnd: true,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                const Spacer(),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      flex: 3,
+                                      child: _InkTextButton(
+                                        icon: Icons.edit_outlined,
+                                        label: l10n.quickLogPriceLabel(
+                                          Formatting.cost(
+                                            price,
+                                            profile.currencySymbol,
+                                          ),
+                                        ),
+                                        onPressed:
+                                            () =>
+                                                _editPrice(context, ref, price),
+                                      ),
+                                    ),
+                                    Flexible(
+                                      flex: 2,
+                                      child: _InkTextButton(
+                                        icon: Icons.sell_outlined,
+                                        label: triggerLabel,
+                                        onPressed:
+                                            () => _editTrigger(
+                                              context,
+                                              ref,
+                                              triggerTag,
+                                              triggerCustomLabel,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.textPrimary,
+                                    foregroundColor: AppColors.onAccent,
+                                  ),
+                                  onPressed: () => _logNow(context, ref),
+                                  child: Text(l10n.ctaJustSmoked),
+                                ),
+                                Center(
+                                  child: _InkTextButton(
+                                    label: l10n.logEarlier,
+                                    onPressed:
+                                        () => LogEditorSheet.show(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => LogEditorSheet.show(context),
-                        child: Text(l10n.logEarlier),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// How long text on Home takes to change after a log.
+Duration _changeDuration(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 280);
+
+/// What the persona has to say, cross-fading when it changes. Room for two
+/// lines is always kept so the scene below stays put.
+class _PersonaLine extends StatelessWidget {
+  const _PersonaLine(this.line);
+
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.headlineMedium!;
+    final twoLines = MediaQuery.textScalerOf(context).scale(
+      style.fontSize! * _lineHeight * 2,
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: twoLines),
+      child: AnimatedSwitcher(
+        duration: _changeDuration(context),
+        layoutBuilder:
+            (current, previous) => Stack(
+              alignment: Alignment.topLeft,
+              children: [...previous, if (current != null) current],
+            ),
+        child: Text(
+          line,
+          key: ValueKey(line),
+          style: style.copyWith(height: _lineHeight),
+        ),
+      ),
+    );
+  }
+
+  static const double _lineHeight = 1.15;
+}
+
+/// A big number that rolls over when it changes, with its label underneath.
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.value,
+    required this.label,
+    this.alignEnd = false,
+  });
+
+  final String value;
+  final String label;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment:
+          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [
+        ClipRect(
+          child: AnimatedSwitcher(
+            duration: _changeDuration(context),
+            transitionBuilder:
+                (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, 0.6),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+            child: Text(
+              value,
+              key: ValueKey(value),
+              style: text.headlineLarge?.copyWith(fontSize: 42, height: 1.1),
             ),
           ),
-        );
-      },
+        ),
+        Text(
+          label,
+          style: text.labelSmall?.copyWith(
+            color: AppColors.textPrimary.withValues(alpha: 0.75),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A quiet text button in the same ink as the drawings.
+class _InkTextButton extends StatelessWidget {
+  const _InkTextButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+      onPressed: onPressed,
+      icon: icon == null ? null : Icon(icon, size: 16),
+      label: Text(label, overflow: TextOverflow.ellipsis),
     );
   }
 }

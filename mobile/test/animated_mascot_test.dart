@@ -24,8 +24,9 @@ void main() {
       personality: personality,
       scene: AlwaysStoppedAnimation(progress),
       reaction: const AlwaysStoppedAnimation(0),
-    ).paint(Canvas(recorder), const Size(400, 290));
-    final image = await recorder.endRecording().toImage(400, 290);
+      stageHeight: 290,
+    ).paint(Canvas(recorder), const Size(400, 400));
+    final image = await recorder.endRecording().toImage(400, 400);
     return (await image.toByteData())!.buffer.asUint8List();
   }
 
@@ -42,7 +43,11 @@ void main() {
   ) async {
     for (final personality in Personality.values) {
       await tester.pumpWidget(
-        wrap(AnimatedMascot(personality: personality, count: 3)),
+        wrap(AnimatedMascot(
+            personality: personality,
+            count: 3,
+            stageHeight: 290,
+          )),
       );
       for (var i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 250));
@@ -80,7 +85,11 @@ void main() {
   testWidgets('holds static (settles) under reduce-motion', (tester) async {
     await tester.pumpWidget(
       wrap(
-        const AnimatedMascot(personality: Personality.irritable, count: 0),
+        const AnimatedMascot(
+          personality: Personality.irritable,
+          count: 0,
+          stageHeight: 290,
+        ),
         disableAnimations: true,
       ),
     );
@@ -95,7 +104,11 @@ void main() {
       // 9 → 10 also crosses into the busy-day tempo.
       for (final count in const [9, 10]) {
         await tester.pumpWidget(
-          wrap(AnimatedMascot(personality: personality, count: count)),
+          wrap(AnimatedMascot(
+              personality: personality,
+              count: count,
+              stageHeight: 290,
+            )),
         );
       }
       await tester.pump();

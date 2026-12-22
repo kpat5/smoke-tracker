@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/personality.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../state/mascot_copy.dart';
 import 'ink_pen.dart';
 import 'persona_acts.dart';
@@ -12,21 +11,26 @@ import 'persona_acts.dart';
 /// looping scene across the full width they are given. Drawn entirely in
 /// Flutter (no art asset). Logging a cigarette makes them jump.
 ///
-/// Fills its parent; give it the full screen width and a height from [heightFor].
+/// Fills its parent. The stage takes the bottom [stageHeight]; anything above it
+/// is open sky for the smoke to drift through.
 class AnimatedMascot extends StatefulWidget {
   const AnimatedMascot({
     super.key,
     required this.personality,
     required this.count,
+    required this.stageHeight,
   });
 
   final Personality personality;
+
+  /// From [heightFor].
+  final double stageHeight;
 
   /// Today's log count. Sets the tempo, and an increase triggers the reaction.
   final int count;
 
   static const double _maxHeight = 380;
-  static const double _maxScreenShare = 0.42;
+  static const double _maxScreenShare = 0.4;
 
   /// Stage height for a [screen] of this size. Tablets and landscape phones get
   /// more floor rather than a giant who pushes the log button off screen.
@@ -107,6 +111,7 @@ class _AnimatedMascotState extends State<AnimatedMascot>
           personality: widget.personality,
           scene: _scene,
           reaction: _reaction,
+          stageHeight: widget.stageHeight,
         ),
       ),
     );
@@ -120,6 +125,7 @@ class PersonaPainter extends CustomPainter {
     required this.personality,
     required this.scene,
     required this.reaction,
+    required this.stageHeight,
   }) : super(repaint: Listenable.merge([scene, reaction]));
 
   final Personality personality;
@@ -130,8 +136,11 @@ class PersonaPainter extends CustomPainter {
   /// Progress through the jump after a new log, 0..1.
   final Animation<double> reaction;
 
-  /// Nominal stage size in stage units. Height always maps to [height]; a wider
-  /// canvas simply gives the act more floor.
+  /// How much of the canvas, from the bottom, the act plays out on.
+  final double stageHeight;
+
+  /// Nominal stage size in stage units. [stageHeight] always maps to [height];
+  /// a wider canvas simply gives the act more floor.
   static const double width = 400;
   static const double height = 290;
   static const double _floorY = 246;
@@ -142,16 +151,14 @@ class PersonaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final act = PersonaAct.of(personality);
-    final scale = size.height / height;
+    final scale = stageHeight / height;
     final halfWidth = size.width / scale / 2;
     final t = (scene.value % 1.0) * act.seconds;
 
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    canvas.drawColor(
-      Color.lerp(AppColors.background, act.color, 0.2)!,
-      BlendMode.src,
-    );
+    canvas.drawColor(act.skyColor, BlendMode.src);
+    canvas.translate(0, size.height - stageHeight);
     canvas.scale(scale);
     canvas.translate(halfWidth, _floorY);
 
@@ -163,10 +170,15 @@ class PersonaPainter extends CustomPainter {
     pen.stroke([
       for (var i = 0; i <= 6; i++) Offset(halfWidth * (i / 3 - 1), 0),
     ]);
-    act.paint(pen, t, halfWidth, math.sin(reaction.value * math.pi));
+    final pop = math.sin(reaction.value * math.pi);
+    // Behind the figure, so a trail never crosses the face it came from.
+    final rise = size.height / scale - (height - _floorY) - 110;
+    act.paintSmoke(pen, t, halfWidth, rise, pop);
+    act.paint(pen, t, halfWidth, pop);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(PersonaPainter old) => old.personality != personality;
+  bool shouldRepaint(PersonaPainter old) =>
+      old.personality != personality || old.stageHeight != stageHeight;
 }

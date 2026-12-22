@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -94,12 +95,70 @@ abstract class PersonaAct {
   /// The moment shown when animations are turned off.
   final double stillAt;
 
+  Color get skyColor => Color.lerp(AppColors.background, color, 0.2)!;
   Color get floorColor => Color.lerp(AppColors.background, color, 0.42)!;
 
   /// Draws the scene [t] seconds in. The origin is the middle of the floor and
   /// the stage runs from `-halfWidth` to `halfWidth`. [pop] swells 0 → 1 → 0
   /// when a cigarette is logged.
   void paint(InkPen pen, double t, double halfWidth, double pop);
+
+  /// Roughly where the lit end of the cigarette is at [t].
+  Offset emberAt(double t, double halfWidth);
+
+  /// Smoke curling up from the cigarette and off the top of the page, [rise]
+  /// units up. Each point left the ember a moment before the one below it, so
+  /// the trail bends behind a persona who is on the move.
+  void paintSmoke(InkPen pen, double t, double halfWidth, double rise, double pop) {
+    const age = 5.0, points = 34;
+    for (final (waves, width) in const [(3, 1.0), (5, 0.6)]) {
+      final trail = <Offset>[];
+      final halves = <double>[];
+      void draw() {
+        if (trail.length > 2) _ribbon(pen, trail, halves);
+        trail.clear();
+        halves.clear();
+      }
+
+      for (var i = 0; i < points; i++) {
+        final k = i / (points - 1);
+        final born = (t - age * k) % seconds;
+        final ember = emberAt(born, halfWidth);
+        // Whole waves per loop, so the curl joins up at the seam.
+        final curl = math.sin(2 * math.pi * waves * born * 2 / seconds + waves);
+        final at = ember + Offset(26 * curl * math.sqrt(k) * k + 10 * k, -rise * k);
+        // Leaving by one side and entering by the other starts a new trail.
+        if (trail.isNotEmpty && (at.dx - trail.last.dx).abs() > halfWidth) draw();
+        trail.add(at);
+        halves.add((1.2 + 11 * k * (1.3 - k)) * width * (1 + pop));
+      }
+      draw();
+    }
+  }
+
+  void _ribbon(InkPen pen, List<Offset> trail, List<double> halves) {
+    final left = <Offset>[], right = <Offset>[];
+    for (var i = 0; i < trail.length; i++) {
+      final along =
+          trail[math.min(i + 1, trail.length - 1)] - trail[math.max(i - 1, 0)];
+      final across = Offset(-along.dy, along.dx) / math.max(along.distance, 1);
+      left.add(trail[i] + across * halves[i]);
+      right.add(trail[i] - across * halves[i]);
+    }
+    final outline = Path()..addPolygon([...left, ...right.reversed], true);
+    pen.canvas.drawPath(
+      outline,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, trail.first.dy),
+          Offset(0, trail.last.dy),
+          [
+            AppColors.card.withValues(alpha: 0.95),
+            AppColors.card.withValues(alpha: 0),
+          ],
+        ),
+    );
+  }
 
   void _shadow(InkPen pen, double x, double height) => pen.oval(
     Offset(x, 6),
@@ -135,11 +194,20 @@ class _AshAct extends PersonaAct {
   const _AshAct()
     : super(color: const Color(0xFF7F93A3), seconds: 10, stillAt: 5.6);
 
+  /// The lowest point of the hammock as it sways.
+  Offset _sag(double t) {
+    final swing = math.sin(2 * math.pi * t / 5);
+    return Offset(swing * 9, -58 - swing.abs() * 2);
+  }
+
+  @override
+  Offset emberAt(double t, double halfWidth) =>
+      _sag(t) + const Offset(-33, -36);
+
   @override
   void paint(InkPen pen, double t, double halfWidth, double pop) {
-    final swing = math.sin(2 * math.pi * t / 5);
     final post = halfWidth - 24;
-    final sag = Offset(swing * 9, -58 - swing.abs() * 2 - pop * 12);
+    final sag = _sag(t) - Offset(0, pop * 12);
 
     // Hammock height at x, following the slung curve.
     Offset cloth(double x) {
@@ -232,6 +300,8 @@ class _AshAct extends PersonaAct {
       ),
     );
     figure.onHead(pen, () => _beanie(pen));
+    figure.drawCigarette(pen, look: const Offset(-5, 5), angle: 0.7);
+    _smokeRings(pen, t, figure.head);
     figure.drawArmL(pen);
     if (meh > 0.6) {
       for (final dx in const [-9.0, 0.0, 9.0]) {
@@ -246,6 +316,22 @@ class _AshAct extends PersonaAct {
     }
     _burst(pen, figure.head, halfWidth, pop);
     _bird(pen, t, halfWidth, foot);
+  }
+
+  /// Four lazy rings a loop, widening as they climb.
+  void _smokeRings(InkPen pen, double t, Offset head) {
+    for (var i = 0; i < 3; i++) {
+      final k = ((t % 2.5) + i * 2.5) / 7.5;
+      final fade = math.min(k * 8, 1) * (1 - k);
+      pen.oval(
+        head + Offset(-26 - 26 * k, -34 - 130 * k),
+        5 + 15 * k,
+        3 + 7 * k,
+        angle: -0.25,
+        width: 4 - k,
+        color: AppColors.card.withValues(alpha: fade),
+      );
+    }
   }
 
   void _cloud(InkPen pen, Offset at) => pen.stroke(
@@ -324,16 +410,30 @@ class _EmberAct extends PersonaAct {
   static const Color _leaf = Color(0xFF7FA06A);
   static const Color _water = Color(0xFF7FB2CC);
 
+  (double, double) _path(double halfWidth) => (-halfWidth + 58, halfWidth - 146);
+  double _way(double t) => key(t, [(0.6, 0), (3.2, 1), (7.8, 1), (10.4, 0)]);
+  double _facing(double t) =>
+      key(t, [(7.3, 1), (7.7, -1), (10.5, -1), (10.9, 1)]);
+
+  @override
+  Offset emberAt(double t, double halfWidth) {
+    final (from, to) = _path(halfWidth);
+    final pour = during(t, 3.3, 3.8, 5.0, 5.5);
+    return Offset(
+      from + (to - from) * _way(t) + (33 + 12 * pour) * _facing(t),
+      -121 + 12 * pour,
+    );
+  }
+
   @override
   void paint(InkPen pen, double t, double halfWidth, double pop) {
     final flower = halfWidth - 62;
-    final from = -halfWidth + 58, to = flower - 84;
+    final (from, to) = _path(halfWidth);
     final steps = ((to - from) / 30).round();
     final stride = (to - from) / steps;
-    final walked = (to - from) *
-        key(t, [(0.6, 0), (3.2, 1), (7.8, 1), (10.4, 0)]);
+    final walked = (to - from) * _way(t);
     final x = from + walked;
-    final facing = key(t, [(7.3, 1), (7.7, -1), (10.5, -1), (10.9, 1)]);
+    final facing = _facing(t);
     final pour = during(t, 3.3, 3.8, 5.0, 5.5);
     final alive = key(t, [(4.0, 0), (5.4, 1), (8.6, 1), (10.8, 0)]);
     final glad = during(t, 5.4, 5.8, 7.1, 7.4);
@@ -389,6 +489,7 @@ class _EmberAct extends PersonaAct {
       ),
     );
     _fringe(pen, figure);
+    figure.drawCigarette(pen, look: Offset(side * 2 * pour, 3 * pour + 1));
     _scarf(pen, figure, facing, t);
     _can(pen, figure.handR, facing, pour);
     figure.drawArmR(pen);
@@ -585,23 +686,37 @@ class _BlazeAct extends PersonaAct {
     Color(0xFFF2C14E),
   ];
 
+  static const double _jumpHeight = 46;
+
+  double _offstage(double halfWidth) => halfWidth + 45;
+
+  /// Height of the two star jumps, 0..1.
+  double _air(double t) => math.max(
+    math.sin(math.pi * span(t, 2.45, 3.25)),
+    math.sin(math.pi * span(t, 3.5, 4.3)),
+  );
+
+  /// Full speed in, a skid to a stop, then off again.
+  double _x(double t, double off) {
+    if (t < 1.5) return -off + (off - 34) * t / 1.5;
+    if (t < 2.0) return -34 * math.pow(1 - span(t, 1.5, 2.0), 2).toDouble();
+    return off * math.pow(span(t, 6.5, 7.9), 1.6).toDouble();
+  }
+
+  @override
+  Offset emberAt(double t, double halfWidth) => Offset(
+    _x(t, _offstage(halfWidth)) + 27 + 26 * during(t, -1, 0, 1.3, 1.6) +
+        26 * during(t, 6.2, 6.5, 8, 9),
+    -122 - _jumpHeight * _air(t),
+  );
+
   @override
   void paint(InkPen pen, double t, double halfWidth, double pop) {
-    final off = halfWidth + 45;
-    // Full speed in, a skid to a stop, then off again.
-    final double x;
-    if (t < 1.5) {
-      x = -off + (off - 34) * t / 1.5;
-    } else if (t < 2.0) {
-      x = -34 * math.pow(1 - span(t, 1.5, 2.0), 2).toDouble();
-    } else {
-      x = off * math.pow(span(t, 6.5, 7.9), 1.6).toDouble();
-    }
+    final off = _offstage(halfWidth);
+    final x = _x(t, off);
     final running = t < 1.5 || t > 6.5;
     final skid = during(t, 1.35, 1.55, 1.8, 2.1);
-    final up1 = math.sin(math.pi * span(t, 2.45, 3.25));
-    final up2 = math.sin(math.pi * span(t, 3.5, 4.3));
-    final air = math.max(up1, up2);
+    final air = _air(t);
     final crouch = during(t, 2.1, 2.35, 2.4, 2.5) +
         during(t, 3.2, 3.3, 3.42, 3.55) +
         during(t, 4.25, 4.35, 4.45, 4.7) +
@@ -610,8 +725,9 @@ class _BlazeAct extends PersonaAct {
     final idea = during(t, 5.98, 6.08, 6.35, 6.5);
 
     _bunting(pen, t, halfWidth);
+    _confetti(pen, t, halfWidth);
 
-    final jump = 46 * air + 16 * pop;
+    final jump = _jumpHeight * air + 16 * pop;
     final Offset footL, footR;
     if (running) {
       const cycle = 118.0;
@@ -701,6 +817,12 @@ class _BlazeAct extends PersonaAct {
         Offset(20, -9),
       ], width: 5, color: AppColors.accentDeep),
     );
+    figure.drawCigarette(
+      pen,
+      look: Offset(running ? 0 : -6, -3 * puzzled),
+      // Droops while the thought is missing.
+      angle: 0.2 - 0.6 * puzzled,
+    );
     figure.drawArmR(pen);
 
     if (running && x.abs() < off) {
@@ -729,7 +851,6 @@ class _BlazeAct extends PersonaAct {
       pen.stroke([at, at + const Offset(0, 13)], width: 5);
       pen.oval(at + const Offset(0, 21), 1.4, 1.4, fill: InkPen.ink);
     }
-    _confetti(pen, t, halfWidth);
     _burst(pen, figure.head, halfWidth, pop);
   }
 
@@ -809,6 +930,19 @@ class _CinderAct extends PersonaAct {
   const _CinderAct()
     : super(color: const Color(0xFFC0492F), seconds: 14, stillAt: 5.0);
 
+  /// How far from the middle Cinder paces, as a share of half the stage.
+  static const double _reach = 0.38;
+
+  double _way(double t) => key(t, [(0.9, 0), (2.4, 1)]);
+  double _facing(double t) => key(t, [(6.45, 1), (6.85, -1)]);
+
+  @override
+  Offset emberAt(double t, double halfWidth) {
+    final half = t % 7;
+    final x = halfWidth * _reach * (2 * _way(half) - 1) + 33 * _facing(half);
+    return Offset(t >= 7 ? -x : x, -120);
+  }
+
   @override
   void paint(InkPen pen, double t, double halfWidth, double pop) {
     _wall(pen, halfWidth);
@@ -820,15 +954,15 @@ class _CinderAct extends PersonaAct {
   }
 
   void _grudge(InkPen pen, double t, double halfWidth, double pop) {
-    final home = halfWidth * 0.38;
+    final home = halfWidth * _reach;
     final stride = home * 2 / (home / 17).round();
-    final walked = home * 2 * key(t, [(0.9, 0), (2.4, 1)]);
+    final walked = home * 2 * _way(t);
     final x = -home + walked;
     final wind = during(t, 2.4, 2.75, 2.78, 2.86);
     final kick = during(t, 2.8, 2.9, 3.05, 3.45);
     final bonk = during(t, 4.0, 4.05, 4.15, 4.5);
     final rage = during(t, 4.4, 4.7, 5.9, 6.4);
-    final facing = key(t, [(6.45, 1), (6.85, -1)]);
+    final facing = _facing(t);
     final waiting = 1 - key(t, [(0.7, 0), (0.95, 1), (6.4, 1), (6.9, 0)]);
 
     final can = _canPosition(t, halfWidth, home);
@@ -917,6 +1051,11 @@ class _CinderAct extends PersonaAct {
         Offset(20, -8),
         Offset(0, -15),
       ], fill: InkPen.ink),
+    );
+    figure.drawCigarette(
+      pen,
+      look: Offset(0, 1 - 2 * rage),
+      angle: 0.05 + 0.25 * shake,
     );
     figure.drawArmL(pen);
     figure.drawArmR(pen);
@@ -1022,15 +1161,29 @@ class _WinstonAct extends PersonaAct {
   const _WinstonAct()
     : super(color: const Color(0xFFB8944E), seconds: 12, stillAt: 5.0);
 
+  (double, double) _path(double halfWidth) => (-halfWidth + 70, halfWidth - 104);
+  double _way(double t) => key(t, [(0.4, 0), (3.8, 1), (8.2, 1), (11.5, 0)]);
+  double _facing(double t) =>
+      key(t, [(7.7, 1), (8.1, -1), (11.55, -1), (11.95, 1)]);
+
+  @override
+  Offset emberAt(double t, double halfWidth) {
+    final (from, to) = _path(halfWidth);
+    final bow = during(t, 4.4, 4.8, 5.1, 5.4);
+    return Offset(
+      from + (to - from) * _way(t) + (41 + 12 * bow) * _facing(t),
+      -122 + 14 * bow,
+    );
+  }
+
   @override
   void paint(InkPen pen, double t, double halfWidth, double pop) {
-    final from = -halfWidth + 70, to = halfWidth - 96;
+    final (from, to) = _path(halfWidth);
     final steps = ((to - from) / 34).round();
     final stride = (to - from) / steps;
-    final walked =
-        (to - from) * key(t, [(0.4, 0), (3.8, 1), (8.2, 1), (11.5, 0)]);
+    final walked = (to - from) * _way(t);
     final x = from + walked;
-    final facing = key(t, [(7.7, 1), (8.1, -1), (11.55, -1), (11.95, 1)]);
+    final facing = _facing(t);
     final side = facing >= 0 ? 1.0 : -1.0;
     final ahead = facing >= 0 ? walked : (to - from) - walked;
     final cycle = stride * 2;
@@ -1090,6 +1243,8 @@ class _WinstonAct extends PersonaAct {
       ),
     );
     _finery(pen, figure, t);
+    // A cigarette holder, naturally.
+    figure.drawCigarette(pen, length: 31, angle: 0.18);
     _hat(pen, figure, t, lift, pop);
     figure.drawArmR(pen);
     figure.drawArmL(pen);

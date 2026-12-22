@@ -30,5 +30,21 @@ void main() {
       );
       expect(line.contains('7'), isTrue);
     });
+
+    test('each roast tier has its own lines', () {
+      for (final personality in Personality.values) {
+        for (final start in [0, 3, 12]) {
+          final seen = <String>{};
+          for (final intensity in RoastIntensity.values) {
+            final line = MascotCopy.homeLine(
+              personality: personality,
+              intensity: intensity,
+              count: start,
+            );
+            expect(seen.add(line), isTrue, reason: line);
+          }
+        }
+      }
+    });
   });
 }
