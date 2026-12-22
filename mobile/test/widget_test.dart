@@ -22,14 +22,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Seed data logs 3 entries for today.
-    expect(find.text('3'), findsOneWidget);
+    // A new install starts at zero.
+    expect(find.text('0'), findsOneWidget);
 
     await tester.tap(find.text('I just smoked'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // One more log ⇒ today's count becomes 4.
-    expect(find.text('4'), findsOneWidget);
+    // One more log ⇒ today's count becomes 1.
+    expect(find.text('1'), findsOneWidget);
   });
 }

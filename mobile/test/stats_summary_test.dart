@@ -1,14 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/constants/trigger_tag.dart';
-import 'package:mobile/data/seed_data.dart';
+import 'package:mobile/models/log_entry.dart';
 import 'package:mobile/models/stats_summary.dart';
 
 void main() {
   final now = DateTime(2026, 7, 20, 18);
-  final logs = buildSeedLogs(buildSeedProfile(now), now)
-    ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+  // Three logs a day from the 14th to the 20th, newest first.
+  const tags = [
+    [TriggerTag.coffee, TriggerTag.stress, TriggerTag.social],
+    [TriggerTag.alcohol, TriggerTag.boredom, TriggerTag.afterMeal],
+  ];
+  final logs = [
+    for (var day = 20; day >= 14; day--)
+      for (final (i, tag) in tags[day % 2].indexed)
+        LogEntry(
+          logId: '$day-$i',
+          userId: 'me',
+          occurredAt: DateTime(2026, 7, day, 20 - i * 4),
+          loggedAt: DateTime(2026, 7, day, 20 - i * 4),
+          costSnapshot: 15,
+          currencySnapshot: '₹',
+          triggerTag: tag,
+        ),
+  ];
 
-  test('a week adds up the seeded logs', () {
+  test('a week adds up its logs', () {
     final stats = StatsSummary.of(logs, StatsRange.week, now: now);
     expect(stats.totalCount, 21);
     expect(stats.totalSpend, 21 * 15);

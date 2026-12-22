@@ -6,20 +6,17 @@ import '../core/constants/roast_intensity.dart';
 import '../core/constants/trigger_tag.dart';
 import '../models/log_entry.dart';
 import '../models/user_profile.dart';
-import 'seed_data.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
 
 /// The on-device database, and the app's only way to read or write data.
-/// Seeded with demo data on first launch.
+/// Starts with a default profile and no logs.
 @DriftDatabase(tables: [LogEntryRows, ProfileRows])
 class AppDatabase extends _$AppDatabase {
-  /// Tests pass an in-memory [executor] and a fixed [seedDate].
-  AppDatabase({QueryExecutor? executor, this.seedDate})
+  /// Tests pass an in-memory [executor].
+  AppDatabase({QueryExecutor? executor})
     : super(executor ?? driftDatabase(name: 'smoke_tracker'));
-
-  final DateTime? seedDate;
 
   @override
   int get schemaVersion => 1;
@@ -28,19 +25,22 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
-      final now = seedDate ?? DateTime.now();
-      final profile = buildSeedProfile(now);
+      final profile = UserProfile(
+        currencyCode: 'INR',
+        currencySymbol: '₹',
+        packPrice: 300,
+        cigarettesPerPack: 20,
+        personality: Personality.excited,
+        roastIntensity: RoastIntensity.medium,
+        timezone: 'Asia/Kolkata',
+        createdAt: DateTime.now(),
+      );
       await into(profileRows).insert(
         // SQLite numbers rows from 1, and the table only accepts row 0.
         RawValuesInsertable({
           ...profile.toInsertable().toColumns(false),
           'id': const Constant(0),
         }),
-      );
-      await batch(
-        (b) => b.insertAll(logEntryRows, [
-          for (final log in buildSeedLogs(profile, now)) log.toInsertable(),
-        ]),
       );
     },
   );

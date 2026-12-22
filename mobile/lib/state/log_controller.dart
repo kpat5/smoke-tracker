@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/constants/trigger_tag.dart';
-import '../data/seed_data.dart';
 import '../models/log_entry.dart';
 import '../models/stats_summary.dart';
 import 'providers.dart';
 import 'user_controller.dart';
 
 const _uuid = Uuid();
+
+/// Owner of every entry until there are accounts.
+const _localUserId = 'mock-user';
 
 /// Every log, newest first. Home and Stats are worked out from this list, so
 /// it is the only thing to refresh when a log changes.
@@ -64,7 +66,7 @@ class LogActions {
     final profile = await _ref.read(userProfileProvider.future);
     final entry = LogEntry(
       logId: _uuid.v4(),
-      userId: localUserId,
+      userId: _localUserId,
       occurredAt: occurredAt,
       loggedAt: DateTime.now(),
       costSnapshot: costOverride ?? profile.costPerCigarette,

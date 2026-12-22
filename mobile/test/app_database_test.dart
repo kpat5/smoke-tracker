@@ -3,35 +3,43 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/constants/personality.dart';
 import 'package:mobile/core/constants/trigger_tag.dart';
 import 'package:mobile/data/app_database.dart';
-import 'package:mobile/data/seed_data.dart';
 import 'package:mobile/models/log_entry.dart';
 
 void main() {
   late AppDatabase db;
 
-  setUp(
-    () =>
-        db = AppDatabase(
-          executor: NativeDatabase.memory(),
-          seedDate: DateTime(2026, 7, 20, 18),
-        ),
-  );
+  setUp(() => db = AppDatabase(executor: NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  test('seeds a week of logs, newest first', () async {
-    final logs = await db.allLogs();
-    expect(logs, hasLength(21));
-    expect(logs.first.occurredAt, DateTime(2026, 7, 20, 16, 33));
-    expect(logs.last.occurredAt, DateTime(2026, 7, 14, 9));
+  LogEntry log(String id, DateTime at) => LogEntry(
+    logId: id,
+    userId: 'me',
+    occurredAt: at,
+    loggedAt: at,
+    costSnapshot: 15,
+    currencySnapshot: '₹',
+  );
+
+  test('starts empty', () async {
+    expect(await db.allLogs(), isEmpty);
+  });
+
+  test('lists logs newest first', () async {
+    await db.addLog(log('older', DateTime(2026, 7, 19)));
+    await db.addLog(log('newest', DateTime(2026, 7, 20)));
+    await db.addLog(log('oldest', DateTime(2026, 7, 18)));
+    final ids = (await db.allLogs()).map((e) => e.logId);
+    expect(ids, ['newest', 'older', 'oldest']);
   });
 
   test('a log survives create, edit and delete', () async {
+    await db.addLog(log('other', DateTime(2026, 7, 19)));
     Future<LogEntry?> stored() async =>
         (await db.allLogs()).where((e) => e.logId == 'test-1').firstOrNull;
     final noon = DateTime(2026, 7, 20, 12);
     final entry = LogEntry(
       logId: 'test-1',
-      userId: localUserId,
+      userId: 'me',
       occurredAt: noon,
       loggedAt: noon,
       costSnapshot: 15,
@@ -65,7 +73,7 @@ void main() {
 
     await db.deleteLog('test-1');
     expect(await stored(), isNull);
-    expect(await db.allLogs(), hasLength(21));
+    expect(await db.allLogs(), hasLength(1));
   });
 
   test('saves the profile', () async {
