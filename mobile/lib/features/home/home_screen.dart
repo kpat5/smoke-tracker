@@ -17,8 +17,8 @@ import '../quick_log/log_editor_sheet.dart';
 import 'widgets/animated_mascot.dart';
 import 'widgets/stat_tile.dart';
 
-/// Home tab: the animated mascot as a hero, today's two numbers, and the
-/// one-tap log CTA. Content is balanced down the full height so there is no dead
+/// Home tab: the persona's full-width stage as a hero, today's two numbers, and
+/// the one-tap log CTA. Content is balanced down the full height so there is no dead
 /// space; it scrolls on short screens. Per the design doc there is no
 /// recent-entries list here.
 class HomeScreen extends ConsumerWidget {
@@ -57,6 +57,9 @@ class _HomeBody extends ConsumerWidget {
   final UserProfile profile;
   final int count;
   final double spend;
+
+  /// Side margin for everything except the persona, which runs edge to edge.
+  static const _gutter = EdgeInsets.symmetric(horizontal: AppSpacing.md);
 
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -137,92 +140,111 @@ class _HomeBody extends ConsumerWidget {
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: IntrinsicHeight(
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(l10n.appTitle, style: theme.textTheme.headlineMedium),
-                    const Spacer(),
+                    Padding(
+                      padding: _gutter,
+                      child: Text(
+                        l10n.appTitle,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
 
-                    // Hero mascot + reactive line.
-                    Center(
+                    // Hero persona, edge to edge, + reactive line.
+                    SizedBox(
+                      height: AnimatedMascot.heightFor(constraints.biggest),
                       child: AnimatedMascot(
                         personality: profile.personality,
                         count: count,
-                        size: 160,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      MascotCopy.homeLine(
-                        personality: profile.personality,
-                        intensity: profile.roastIntensity,
-                        count: count,
+                    Padding(
+                      padding: _gutter,
+                      child: Text(
+                        MascotCopy.homeLine(
+                          personality: profile.personality,
+                          intensity: profile.roastIntensity,
+                          count: count,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
                       ),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium,
                     ),
+                    const SizedBox(height: AppSpacing.md),
                     const Spacer(),
 
                     // Flat stats.
-                    Row(
-                      children: [
-                        Expanded(
-                          child: StatTile(
-                            label: l10n.statTodayLabel,
-                            value: '$count',
-                            flat: true,
+                    Padding(
+                      padding: _gutter,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: StatTile(
+                              label: l10n.statTodayLabel,
+                              value: '$count',
+                              flat: true,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.lg),
-                        Expanded(
-                          child: StatTile(
-                            label: l10n.statSpentTodayLabel,
-                            value: Formatting.cost(spend, profile.currencySymbol),
-                            flat: true,
+                          const SizedBox(width: AppSpacing.lg),
+                          Expanded(
+                            child: StatTile(
+                              label: l10n.statSpentTodayLabel,
+                              value: Formatting.cost(spend, profile.currencySymbol),
+                              flat: true,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const Spacer(),
 
                     // Actions anchored near the bottom.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: TextButton.icon(
-                            onPressed: () => _editPrice(context, ref, price),
-                            icon: const Icon(Icons.edit_outlined, size: 16),
-                            label: Text(
-                              l10n.quickLogPriceLabel(
-                                Formatting.cost(price, profile.currencySymbol),
+                    Padding(
+                      padding: _gutter,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: TextButton.icon(
+                              onPressed: () => _editPrice(context, ref, price),
+                              icon: const Icon(Icons.edit_outlined, size: 16),
+                              label: Text(
+                                l10n.quickLogPriceLabel(
+                                  Formatting.cost(price, profile.currencySymbol),
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Flexible(
-                          child: TextButton.icon(
-                            onPressed: () => _editTrigger(
-                              context,
-                              ref,
-                              triggerTag,
-                              triggerCustomLabel,
-                            ),
-                            icon: const Icon(Icons.edit_outlined, size: 16),
-                            label: Text(
-                              triggerLabel,
-                              overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: AppSpacing.sm),
+                          Flexible(
+                            child: TextButton.icon(
+                              onPressed: () => _editTrigger(
+                                context,
+                                ref,
+                                triggerTag,
+                                triggerCustomLabel,
+                              ),
+                              icon: const Icon(Icons.edit_outlined, size: 16),
+                              label: Text(
+                                triggerLabel,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    ElevatedButton(
-                      onPressed: () => _logNow(context, ref),
-                      child: Text(l10n.ctaJustSmoked),
+                    Padding(
+                      padding: _gutter,
+                      child: ElevatedButton(
+                        onPressed: () => _logNow(context, ref),
+                        child: Text(l10n.ctaJustSmoked),
+                      ),
                     ),
                     Center(
                       child: TextButton(

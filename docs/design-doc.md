@@ -7,9 +7,11 @@ Warm cream background, rounded white cards, mild-orange accent color for the pri
 - **1a — Blob mascot:** a soft, simple rounded shape. Easier to animate/re-skin across the 4 personalities since the form is minimal.
 - **1b — Wisp mascot:** a layered smoke-curl shape with a small secondary puff, slightly more distinctive and on-theme (literally shaped like smoke) but more complex to illustrate and re-skin 4 ways.
 
-**Open decision:** pick one direction to commit to for real character art (see section 2).
+**Decided:** neither shape. The mascots are hand-inked stick figures (see section 2).
 
 ## 2. Mascot Art Direction
+
+**Current direction:** each personality is a hand-inked stick figure with its own costume, colour and looping scene, played across the full width of Home. Ash is slung in a hammock, Ember waters a wilting flower, Blaze sprints through a confetti storm, Cinder loses a fight with a tin can, and Winston flips a top hat. The scenes live in `mobile/lib/features/home/widgets/persona_acts.dart`. The original brief is kept below.
 
 The mockups currently use a generic emoji-style smiley face as a placeholder. **This needs to be replaced with an actual illustrated character** with its own distinct linework, expressions, and color treatment — not a system emoji — so the mascot reads as a designed character with a personality, not a placeholder smiley. Each of the 4 personalities (below) should get its own expression/pose/color variant of whichever base shape (blob or wisp) is chosen, so switching personality in settings visibly changes the character, not just the copy.
 

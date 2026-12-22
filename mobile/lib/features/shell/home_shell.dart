@@ -29,7 +29,14 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          // IndexedStack keeps hidden tabs ticking; the persona shouldn't.
+          for (final (i, tab) in _tabs.indexed)
+            TickerMode(enabled: i == _index, child: tab),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
