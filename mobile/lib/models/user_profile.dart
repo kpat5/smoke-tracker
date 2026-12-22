@@ -12,6 +12,7 @@ class UserProfile {
     required this.roastIntensity,
     required this.timezone,
     required this.createdAt,
+    required this.onboarded,
   });
 
   final String currencyCode;
@@ -23,6 +24,9 @@ class UserProfile {
   final String timezone;
   final DateTime createdAt;
 
+  /// Whether the first-launch intro has been finished or skipped.
+  final bool onboarded;
+
   /// Current price of a single cigarette, used to snapshot cost at log time.
   double get costPerCigarette =>
       cigarettesPerPack == 0 ? 0 : packPrice / cigarettesPerPack;
@@ -33,6 +37,7 @@ class UserProfile {
     int? cigarettesPerPack,
     Personality? personality,
     RoastIntensity? roastIntensity,
+    bool? onboarded,
   }) => UserProfile(
     currencyCode: currencyCode,
     currencySymbol: currencySymbol,
@@ -42,5 +47,6 @@ class UserProfile {
     roastIntensity: roastIntensity ?? this.roastIntensity,
     timezone: timezone,
     createdAt: createdAt,
+    onboarded: onboarded ?? this.onboarded,
   );
 }

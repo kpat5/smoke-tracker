@@ -96,6 +96,38 @@
   "personalityGentleman": "Winston",
   "@personalityGentleman": { "description": "Character name for the classy gentleman personality" },
 
+  "bioNonchalant": "Barely awake. Says the minimum.",
+  "bioCaring": "Warm, a bit shy. Has a flower to water.",
+  "bioExcited": "All energy. Forgets what it was for.",
+  "bioIrritable": "Short fuse. Has a history with a can.",
+  "bioGentleman": "Impeccable manners. Greets lamp posts.",
+
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStep": "Step {step} of {total}",
+  "@onboardingStep": {
+    "description": "Read out by screen readers for the page dots",
+    "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "onboardingWelcomeTitle": "You smoke. Drag counts.",
+  "onboardingWelcomeBody": "Drag is a smoke tracker. It remembers how many, when and what it cost, so you don't have to.",
+  "onboardingWelcomeLine": "Good evening. I shall be brief.",
+  "onboardingFeaturesTitle": "It's mostly one button",
+  "onboardingFeatureLog": "Tap “I just smoked”. That's the job.",
+  "onboardingFeatureLate": "Forgot one? Log it later. No questions asked.",
+  "onboardingFeatureTrigger": "Tag the trigger: coffee, stress, that one friend.",
+  "onboardingFeatureStats": "Stats does the maths. Set your pack price in Settings to keep it honest.",
+  "onboardingFeaturesLine": "I'll explain! It's easy. It's, um.",
+  "onboardingNeutralTitle": "No judgement. None.",
+  "onboardingNeutralBody": "Drag only tracks. It won't tell you to smoke more, smoke less or quit. It won't clap, either. The number is just a number.",
+  "onboardingNeutralLine": "Not my business. Never was.",
+  "onboardingPersonaTitle": "Pick your company",
+  "onboardingPersonaBody": "Five stick figures live in here. Your pick gets the Home screen and says something about every log. They tease you, never the habit. Swap any time in Settings.",
+  "onboardingPersonaCta": "Go with {name}",
+  "@onboardingPersonaCta": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
   "roastMild": "Mild",
   "roastMedium": "Medium",
   "roastSavage": "Savage"

@@ -36,7 +36,7 @@ The full bank is in `mobile/lib/state/mascot_copy.dart`.
 ## 4. Screens & Flow
 
 **Onboarding (once):**
-Brief neutral intro → pick mascot personality (with live line + character previews) → set currency, pack price, cigarettes per pack (auto-computes cost per cigarette) → set roast intensity → optional "log any from earlier today?" catch-up step → lands on Home.
+Four swipeable, skippable pages laid out like Home, each hosted by a persona: what Drag is (Winston), what it does (Blaze), no judgement (Cinder), and pick your persona with a live preview. The pick opens Home. Pack price and roast intensity stay in Settings.
 
 **Home (Tab 1):**
 One picture in the persona's colours. The persona's scene plays edge to edge with their speech bubbles in the sky above, and the ground below carries today's count, hand-drawn tally marks and spend. Then price and trigger, one large "I just smoked" button, and a smaller "Log earlier ›" link. There is no entries list on Home, so the one-tap action stays the point of the screen.

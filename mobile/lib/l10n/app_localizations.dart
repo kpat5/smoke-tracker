@@ -483,6 +483,144 @@ abstract class AppLocalizations {
   /// **'Winston'**
   String get personalityGentleman;
 
+  /// No description provided for @bioNonchalant.
+  ///
+  /// In en, this message translates to:
+  /// **'Barely awake. Says the minimum.'**
+  String get bioNonchalant;
+
+  /// No description provided for @bioCaring.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm, a bit shy. Has a flower to water.'**
+  String get bioCaring;
+
+  /// No description provided for @bioExcited.
+  ///
+  /// In en, this message translates to:
+  /// **'All energy. Forgets what it was for.'**
+  String get bioExcited;
+
+  /// No description provided for @bioIrritable.
+  ///
+  /// In en, this message translates to:
+  /// **'Short fuse. Has a history with a can.'**
+  String get bioIrritable;
+
+  /// No description provided for @bioGentleman.
+  ///
+  /// In en, this message translates to:
+  /// **'Impeccable manners. Greets lamp posts.'**
+  String get bioGentleman;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Read out by screen readers for the page dots
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String onboardingStep(int step, int total);
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You smoke. Drag counts.'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag is a smoke tracker. It remembers how many, when and what it cost, so you don\'t have to.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingWelcomeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening. I shall be brief.'**
+  String get onboardingWelcomeLine;
+
+  /// No description provided for @onboardingFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s mostly one button'**
+  String get onboardingFeaturesTitle;
+
+  /// No description provided for @onboardingFeatureLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “I just smoked”. That\'s the job.'**
+  String get onboardingFeatureLog;
+
+  /// No description provided for @onboardingFeatureLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot one? Log it later. No questions asked.'**
+  String get onboardingFeatureLate;
+
+  /// No description provided for @onboardingFeatureTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag the trigger: coffee, stress, that one friend.'**
+  String get onboardingFeatureTrigger;
+
+  /// No description provided for @onboardingFeatureStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats does the maths. Set your pack price in Settings to keep it honest.'**
+  String get onboardingFeatureStats;
+
+  /// No description provided for @onboardingFeaturesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll explain! It\'s easy. It\'s, um.'**
+  String get onboardingFeaturesLine;
+
+  /// No description provided for @onboardingNeutralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No judgement. None.'**
+  String get onboardingNeutralTitle;
+
+  /// No description provided for @onboardingNeutralBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag only tracks. It won\'t tell you to smoke more, smoke less or quit. It won\'t clap, either. The number is just a number.'**
+  String get onboardingNeutralBody;
+
+  /// No description provided for @onboardingNeutralLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Not my business. Never was.'**
+  String get onboardingNeutralLine;
+
+  /// No description provided for @onboardingPersonaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your company'**
+  String get onboardingPersonaTitle;
+
+  /// No description provided for @onboardingPersonaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Five stick figures live in here. Your pick gets the Home screen and says something about every log. They tease you, never the habit. Swap any time in Settings.'**
+  String get onboardingPersonaBody;
+
+  /// No description provided for @onboardingPersonaCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go with {name}'**
+  String onboardingPersonaCta(String name);
+
   /// No description provided for @roastMild.
   ///
   /// In en, this message translates to:
