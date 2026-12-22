@@ -107,6 +107,10 @@ class InkPen {
     );
   }
 
+  /// A ready-made outline, for shapes that have to stay steady under text.
+  void shape(Path path, {double width = lineWidth, Color? fill}) =>
+      _paint(path, width, ink, fill);
+
   void _paint(Path path, double width, Color? color, Color? fill) {
     if (fill != null) canvas.drawPath(path, Paint()..color = fill);
     if (color == null) return;

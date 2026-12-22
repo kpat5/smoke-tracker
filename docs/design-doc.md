@@ -11,7 +11,7 @@ Warm cream background, rounded white cards, mild-orange accent color for the pri
 
 ## 2. Mascot Art Direction
 
-**Current direction:** each personality is a hand-inked stick figure with its own costume, colour and looping scene, played across the full width of Home. Ash is slung in a hammock, Ember waters a wilting flower, Blaze sprints through a confetti storm, Cinder loses a fight with a tin can, and Winston flips a top hat. Every persona smokes, and the smoke climbs the sky behind the line of text. The scenes live in `mobile/lib/features/home/widgets/persona_acts.dart`. The original brief is kept below.
+**Current direction:** each personality is a hand-inked stick figure with its own costume, colour and looping scene, played across the full width of Home. Ash is slung in a hammock, Ember waters a wilting flower, Blaze sprints through a confetti storm, Cinder loses a fight with a tin can, and Winston flips a top hat. The loops run 16 to 20 seconds and end where they begin. Every persona smokes, except on Apple devices, where cigarettes and smoke are hidden because of App Store guideline 1.4.3 (`castSmokes`). The scenes live in `mobile/lib/features/home/widgets/persona_acts.dart`. The original brief is kept below.
 
 The mockups currently use a generic emoji-style smiley face as a placeholder. **This needs to be replaced with an actual illustrated character** with its own distinct linework, expressions, and color treatment — not a system emoji — so the mascot reads as a designed character with a personality, not a placeholder smiley. Each of the 4 personalities (below) should get its own expression/pose/color variant of whichever base shape (blob or wisp) is chosen, so switching personality in settings visibly changes the character, not just the copy.
 
@@ -19,15 +19,17 @@ The mockups currently use a generic emoji-style smiley face as a placeholder. **
 
 One flexible mascot character with **4 selectable personality skins**, chosen at onboarding and changeable anytime in settings. A **roast intensity** slider (mild / medium / savage) modulates wit within whichever personality is chosen — but at no setting does any personality cross into judgment about quitting or continuing (see the neutral-stance rule in `mvp-project-brief.md`).
 
+**Speech:** personas talk in speech bubbles during their scene. The first line of each loop is about today's count; the rest go with the action, such as Winston greeting a lamp post. Logging a cigarette gets a spoken reply straight away.
+
 **Voice:** one or two short, plain sentences, the way a dry friend would text. No hype, no all-caps, no explaining the joke. Roast intensity teases the user about using the app, never about smoking more or less.
 
 | Persona | Voice | Example |
 |---|---|---|
-| Ash | Barely awake, says the minimum | "4. The bird was more of an event." |
-| Ember | Warm and a bit shy | "4. You look like you've got a story." |
-| Blaze | Quick, always losing the thread | "3. I had a speech. It's gone." |
-| Cinder | Short fuse, annoyed at being bothered | "4. The can started it." |
-| Winston | Courteous and dry | "4. I tipped my hat each time." |
+| Ash | Barely awake, says the minimum | "4 today. The bird was more of an event." |
+| Ember | Warm and a bit shy | "4 today. You look like you've got a story." |
+| Blaze | Quick, always losing the thread | "3 today. I had a speech. It's gone." |
+| Cinder | Short fuse, annoyed at being bothered | "4 today. The can started it." |
+| Winston | Courteous and dry | "4 today. I tipped my hat each time." |
 
 The full bank is in `mobile/lib/state/mascot_copy.dart`.
 
@@ -37,7 +39,7 @@ The full bank is in `mobile/lib/state/mascot_copy.dart`.
 Brief neutral intro → pick mascot personality (with live line + character previews) → set currency, pack price, cigarettes per pack (auto-computes cost per cigarette) → set roast intensity → optional "log any from earlier today?" catch-up step → lands on Home.
 
 **Home (Tab 1):**
-One picture in the persona's colours. The persona's line sits in the sky, the scene plays edge to edge, and the ground below carries today's count, hand-drawn tally marks and spend. Then price and trigger, one large "I just smoked" button, and a smaller "Log earlier ›" link. There is no entries list on Home, so the one-tap action stays the point of the screen.
+One picture in the persona's colours. The persona's scene plays edge to edge with their speech bubbles in the sky above, and the ground below carries today's count, hand-drawn tally marks and spend. Then price and trigger, one large "I just smoked" button, and a smaller "Log earlier ›" link. There is no entries list on Home, so the one-tap action stays the point of the screen.
 
 **Entries (Tab 2) — new:**
 The full scrollable log list that used to live on Home now lives here as its own tab: each row shows time, trigger tag, and cost, matching the mockup's row style ("12:44 AM — Coffee — ₹15", etc). Tapping a row opens it for edit (time, trigger, note) or delete. This is also the natural home for a search/filter control later (by trigger tag, by date range) without crowding Home.

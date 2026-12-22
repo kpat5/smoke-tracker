@@ -18,6 +18,7 @@ class Face {
     this.look = Offset.zero,
     this.blush = 0,
     this.flush = 0,
+    this.talk = 0,
   });
 
   final Mouth mouth;
@@ -40,6 +41,9 @@ class Face {
 
   /// How red the whole head has gone.
   final double flush;
+
+  /// How far open the mouth is while speaking.
+  final double talk;
 }
 
 /// A whole-body pose, in stage units with y pointing down and the floor at 0.
@@ -245,7 +249,7 @@ class StickFigure {
         brow + Offset(-side * 3.5, tilt),
       ], width: 2.6);
     }
-    _drawMouth(pen, center + const Offset(0, 8.5), face.mouth);
+    _drawMouth(pen, center + const Offset(0, 8.5), face.talk > 0.5 ? Mouth.oh : face.mouth);
   }
 
   void _drawMouth(InkPen pen, Offset c, Mouth mouth) {

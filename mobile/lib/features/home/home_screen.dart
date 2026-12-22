@@ -21,8 +21,8 @@ import 'widgets/animated_mascot.dart';
 import 'widgets/persona_acts.dart';
 import 'widgets/tally_marks.dart';
 
-/// Home tab as one picture: the persona's line and smoke fill the sky, their
-/// scene plays on the horizon, and today's numbers and the one-tap log button
+/// Home tab as one picture: the persona acts out their scene and talks in
+/// speech bubbles against the sky, and today's numbers and the one-tap log button
 /// sit on the ground below. It scrolls on short screens. Per the design doc
 /// there is no recent-entries list here.
 class HomeScreen extends ConsumerWidget {
@@ -61,6 +61,9 @@ class _HomeBody extends ConsumerWidget {
 
   /// Screen height that Home fills with no room to spare.
   static const double _compactHeight = 600;
+
+  /// Clear sky kept above the stage for speech bubbles.
+  static const double _speechRoom = 56;
 
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -144,7 +147,7 @@ class _HomeBody extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final stageHeight = AnimatedMascot.heightFor(constraints.biggest);
-            // Taller phones get more sky for the smoke to climb.
+            // Taller phones get more sky.
             final extraSky = math.max(
               0.0,
               (constraints.maxHeight - _compactHeight) / 2,
@@ -156,13 +159,21 @@ class _HomeBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Sky: the persona's line, with their smoke behind it.
+                      // Sky: the persona, what they say, and their smoke.
                       Stack(
+                        clipBehavior: Clip.none,
                         children: [
                           Positioned.fill(
+                            // Tucked under the ground so no hairline shows.
+                            bottom: -1,
                             child: AnimatedMascot(
                               personality: profile.personality,
                               count: count,
+                              line: MascotCopy.homeLine(
+                                personality: profile.personality,
+                                intensity: profile.roastIntensity,
+                                count: count,
+                              ),
                               stageHeight: stageHeight,
                             ),
                           ),
@@ -180,15 +191,10 @@ class _HomeBody extends ConsumerWidget {
                                   l10n.appTitle,
                                   style: theme.textTheme.titleMedium,
                                 ),
-                                const SizedBox(height: AppSpacing.sm),
-                                _PersonaLine(
-                                  MascotCopy.homeLine(
-                                    personality: profile.personality,
-                                    intensity: profile.roastIntensity,
-                                    count: count,
-                                  ),
+                                SizedBox(
+                                  height:
+                                      _speechRoom + extraSky + stageHeight,
                                 ),
-                                SizedBox(height: extraSky + stageHeight),
                               ],
                             ),
                           ),
@@ -303,40 +309,6 @@ Duration _changeDuration(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 280);
-
-/// What the persona has to say, cross-fading when it changes. Room for two
-/// lines is always kept so the scene below stays put.
-class _PersonaLine extends StatelessWidget {
-  const _PersonaLine(this.line);
-
-  final String line;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineMedium!;
-    final twoLines = MediaQuery.textScalerOf(context).scale(
-      style.fontSize! * _lineHeight * 2,
-    );
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: twoLines),
-      child: AnimatedSwitcher(
-        duration: _changeDuration(context),
-        layoutBuilder:
-            (current, previous) => Stack(
-              alignment: Alignment.topLeft,
-              children: [...previous, if (current != null) current],
-            ),
-        child: Text(
-          line,
-          key: ValueKey(line),
-          style: style.copyWith(height: _lineHeight),
-        ),
-      ),
-    );
-  }
-
-  static const double _lineHeight = 1.15;
-}
 
 /// A big number that rolls over when it changes, with its label underneath.
 class _Figure extends StatelessWidget {

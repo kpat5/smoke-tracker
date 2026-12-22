@@ -1,11 +1,13 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/constants/personality.dart';
 import 'package:mobile/features/home/widgets/animated_mascot.dart';
 import 'package:mobile/features/home/widgets/persona_acts.dart';
+import 'package:mobile/features/home/widgets/speech_bubble.dart';
+import 'package:mobile/state/mascot_copy.dart';
 
 void main() {
   Widget wrap(Widget child, {bool disableAnimations = false}) {
@@ -24,6 +26,16 @@ void main() {
       personality: personality,
       scene: AlwaysStoppedAnimation(progress),
       reaction: const AlwaysStoppedAnimation(0),
+      reply: const AlwaysStoppedAnimation(1),
+      bubbles: [
+        for (final _ in PersonaAct.of(personality).cues)
+          SpeechBubble(
+            'Hello.',
+            style: const TextStyle(fontSize: 16),
+            textScaler: TextScaler.noScaling,
+            maxWidth: 240,
+          ),
+      ],
       stageHeight: 290,
     ).paint(Canvas(recorder), const Size(400, 400));
     final image = await recorder.endRecording().toImage(400, 400);
@@ -46,6 +58,7 @@ void main() {
         wrap(AnimatedMascot(
             personality: personality,
             count: 3,
+            line: 'Hello.',
             stageHeight: 290,
           )),
       );
@@ -73,6 +86,34 @@ void main() {
     });
   });
 
+  test('every cue has a line and fits inside the loop', () {
+    for (final personality in Personality.values) {
+      final act = PersonaAct.of(personality);
+      expect(act.cues.length, 1 + MascotCopy.sceneLines(personality).length);
+      var last = 0.0;
+      for (final (from, to) in act.cues) {
+        expect(from, greaterThanOrEqualTo(last));
+        expect(to - from, greaterThan(1.5));
+        last = to;
+      }
+      expect(last, lessThan(act.seconds));
+    }
+  });
+
+  testWidgets('nobody smokes on Apple devices', (tester) async {
+    await tester.runAsync(() async {
+      for (final personality in Personality.values) {
+        final android = await render(personality, 0.5);
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        expect(castSmokes, isFalse);
+        final ios = await render(personality, 0.5);
+        debugDefaultTargetPlatformOverride = null;
+        expect(castSmokes, isTrue);
+        expect(listEquals(android, ios), isFalse, reason: '$personality');
+      }
+    });
+  });
+
   test('a planted foot does not slide', () {
     // Body moves forward by d, so the foot must move back by d relative to it.
     for (var d = 0.0; d < 29; d += 1) {
@@ -88,6 +129,7 @@ void main() {
         const AnimatedMascot(
           personality: Personality.irritable,
           count: 0,
+          line: 'Hello.',
           stageHeight: 290,
         ),
         disableAnimations: true,
@@ -107,6 +149,7 @@ void main() {
           wrap(AnimatedMascot(
               personality: personality,
               count: count,
+              line: 'Hello.',
               stageHeight: 290,
             )),
         );
