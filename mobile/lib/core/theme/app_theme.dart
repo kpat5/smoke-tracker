@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -9,6 +10,12 @@ import 'app_spacing.dart';
 /// there are no inline colours or ad-hoc text styles scattered through the UI.
 abstract final class AppTheme {
   const AppTheme._();
+
+  /// The app's whole font pairing lives here — change these two Google
+  /// Fonts family names to change every headline/number (display) or every
+  /// other piece of text (body) across the app in one place.
+  static const _displayFontFamily = 'Varela Round';
+  static const _bodyFontFamily = 'Mulish';
 
   static ThemeData light() {
     const colorScheme = ColorScheme.light(
@@ -21,24 +28,20 @@ abstract final class AppTheme {
       error: AppColors.danger,
     );
 
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
-      fontFamily: 'Roboto',
-    );
+    final base = ThemeData(useMaterial3: true, colorScheme: colorScheme);
 
     return base.copyWith(
+      scaffoldBackgroundColor: AppColors.background,
       textTheme: _textTheme(base.textTheme),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
+        titleTextStyle: _display(
           color: AppColors.textPrimary,
           fontSize: 24,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
       cardTheme: CardThemeData(
@@ -57,7 +60,7 @@ abstract final class AppTheme {
           disabledBackgroundColor: AppColors.accentSoft,
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          textStyle: _body(fontSize: 17, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
           ),
@@ -80,8 +83,8 @@ abstract final class AppTheme {
         backgroundColor: AppColors.card,
         selectedColor: AppColors.accent,
         side: const BorderSide(color: AppColors.divider),
-        labelStyle: const TextStyle(color: AppColors.textPrimary),
-        secondaryLabelStyle: const TextStyle(color: AppColors.onAccent),
+        labelStyle: _body(color: AppColors.textPrimary),
+        secondaryLabelStyle: _body(color: AppColors.onAccent),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusChip),
         ),
@@ -89,23 +92,54 @@ abstract final class AppTheme {
     );
   }
 
+  /// The display font (headlines, big numbers) merged over [textStyle].
+  static TextStyle _display({
+    TextStyle? textStyle,
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+  }) => GoogleFonts.getFont(
+    _displayFontFamily,
+    textStyle: textStyle,
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+  );
+
+  /// The body font (everything else) merged over [textStyle].
+  static TextStyle _body({
+    TextStyle? textStyle,
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+  }) => GoogleFonts.getFont(
+    _bodyFontFamily,
+    textStyle: textStyle,
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+  );
+
   static TextTheme _textTheme(TextTheme base) {
-    return base.copyWith(
-      headlineLarge: base.headlineLarge?.copyWith(
+    final bodyTheme = GoogleFonts.getTextTheme(_bodyFontFamily, base);
+    return bodyTheme.copyWith(
+      headlineLarge: _display(
+        textStyle: bodyTheme.headlineLarge,
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
-      headlineMedium: base.headlineMedium?.copyWith(
+      headlineMedium: _display(
+        textStyle: bodyTheme.headlineMedium,
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
-      titleMedium: base.titleMedium?.copyWith(
+      titleMedium: bodyTheme.titleMedium?.copyWith(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w600,
       ),
-      bodyMedium: base.bodyMedium?.copyWith(color: AppColors.textPrimary),
+      bodyMedium: bodyTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
       // Muted, spaced-out label used for the small ALL-CAPS captions.
-      labelSmall: base.labelSmall?.copyWith(
+      labelSmall: bodyTheme.labelSmall?.copyWith(
         color: AppColors.textMuted,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,

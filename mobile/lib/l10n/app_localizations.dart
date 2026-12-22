@@ -96,7 +96,7 @@ abstract class AppLocalizations {
   /// Application name, shown in the app bar
   ///
   /// In en, this message translates to:
-  /// **'Smoke Tracker'**
+  /// **'Drag'**
   String get appTitle;
 
   /// No description provided for @tabHome.

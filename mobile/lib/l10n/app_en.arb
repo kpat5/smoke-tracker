@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
 
-  "appTitle": "Smoke Tracker",
+  "appTitle": "Drag",
   "@appTitle": { "description": "Application name, shown in the app bar" },
 
   "tabHome": "Home",
