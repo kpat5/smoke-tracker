@@ -172,7 +172,7 @@ class _HomeBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Sky: the persona, what they say, and their smoke.
+                      // Sky: the persona, and what they say.
                       Stack(
                         clipBehavior: Clip.none,
                         children: [

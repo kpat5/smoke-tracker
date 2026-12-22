@@ -1,17 +1,23 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../features/home/widgets/ink_pen.dart';
-import '../features/home/widgets/stick_figure.dart';
 import '../l10n/app_localizations.dart';
+
+/// Off on Apple devices: App Store guideline 1.4.3 bans apps that encourage
+/// tobacco use.
+bool get _smokes =>
+    defaultTargetPlatform != TargetPlatform.iOS &&
+    defaultTargetPlatform != TargetPlatform.macOS;
 
 /// The app's name, inked in the same line as the personas, with smoke
 /// curling off the tail of the "g". The smoke drifts, or holds still under
 /// reduce-motion. Smoke only: nothing here may look like a cigarette, because
 /// Google Play bans featuring tobacco products.
 ///
-/// The app icons are this drawing too: `tool/render_icons.dart` makes them.
+/// The app icons use the same letters: `tool/render_icons.dart` makes them.
 class DragLogo extends StatefulWidget {
   const DragLogo({super.key, required this.height});
 
@@ -32,7 +38,7 @@ class _DragLogoState extends State<DragLogo>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (castSmokes && !MediaQuery.disableAnimationsOf(context)) {
+    if (_smokes && !MediaQuery.disableAnimationsOf(context)) {
       _drift.repeat();
     } else {
       _drift.reset();
@@ -54,7 +60,7 @@ class _DragLogoState extends State<DragLogo>
         child: CustomPaint(
           size: DragLogoPainter.bounds.size *
               (widget.height / DragLogoPainter.bounds.height),
-          painter: DragLogoPainter(drift: _drift, smokes: castSmokes),
+          painter: DragLogoPainter(drift: _drift, smokes: _smokes),
         ),
       ),
     );
@@ -69,14 +75,13 @@ class DragLogoPainter extends CustomPainter {
   /// Progress through one loop of the smoke, 0..1.
   final Animation<double> drift;
 
-  /// Off on Apple devices, as for the personas.
   final bool smokes;
 
   /// The space the logo is drawn in. The letters stand on y = 0.
   static const Rect bounds = Rect.fromLTRB(0, -146, 254, 42);
 
-  /// Where the letters look centred, allowing for how light the tail is.
-  static const double letterMiddle = -22;
+  /// The part of [bounds] the letters fill.
+  static const Rect letterBounds = Rect.fromLTRB(3.5, -72.5, 246.5, 38);
 
   static const double _weight = 13;
 

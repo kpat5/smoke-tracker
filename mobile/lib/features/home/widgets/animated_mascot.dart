@@ -18,7 +18,7 @@ import 'speech_bubble.dart';
 /// A health warning is written on the floor, so it goes wherever they do.
 ///
 /// Fills its parent. The stage takes the bottom [stageHeight]; anything above it
-/// is open sky for speech and smoke.
+/// is open sky for speech.
 class AnimatedMascot extends StatefulWidget {
   const AnimatedMascot({
     super.key,
@@ -261,9 +261,6 @@ class PersonaPainter extends CustomPainter {
       for (var i = 0; i <= 6; i++) Offset(halfWidth * (i / 3 - 1), 0),
     ]);
     final pop = math.sin(reaction.value * math.pi);
-    // Behind the figure, so a trail never crosses the face it came from.
-    final rise = size.height / scale - (height - _floorY) - 110;
-    act.paintSmoke(pen, t, halfWidth, rise, pop);
     final (line, grow) = _speech(act, t);
     final talk = grow == 1 && !holdFirstLine ? math.sin(t * 19).abs() : 0.0;
     final head = act.paint(pen, t, halfWidth, pop, talk);

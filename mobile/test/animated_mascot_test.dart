@@ -103,27 +103,6 @@ void main() {
     }
   });
 
-  testWidgets('nobody smokes on Apple devices', (tester) async {
-    await tester.runAsync(() async {
-      for (final personality in Personality.values) {
-        final android = await render(personality, 0.75);
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-        expect(castSmokes, isFalse);
-        final ios = await render(personality, 0.75);
-        debugDefaultTargetPlatformOverride = null;
-        expect(castSmokes, isTrue);
-        expect(listEquals(android, ios), isFalse, reason: '$personality');
-      }
-    });
-  });
-
-  test('Blaze never smokes while running or jumping', () {
-    final act = PersonaAct.of(Personality.excited);
-    for (var t = 3.5; t < 10.3; t += 0.05) {
-      expect(act.smoking(t), 0, reason: 'at $t');
-    }
-  });
-
   testWidgets('the health warning goes wherever a persona does', (
     tester,
   ) async {

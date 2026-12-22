@@ -1,5 +1,5 @@
-/// Redraws every app icon from [DragLogoPainter]. Run it from `mobile/` after
-/// changing the logo: `flutter test tool/render_icons.dart`
+/// Redraws every app icon: the logo's letters, without the smoke, and with eyes.
+/// Run it from `mobile/` after changing the logo: `flutter test tool/render_icons.dart`
 library;
 
 import 'dart:io';
@@ -32,6 +32,18 @@ void main() {
         background: null,
         logoWidth: 0.54,
       );
+      // Themed icons are one colour, so the eyes are cut out instead.
+      await _png(
+        '$res/drawable-xxxhdpi/ic_launcher_monochrome.png',
+        432,
+        background: null,
+        eyeWhites: false,
+        logoWidth: 0.54,
+      );
+      // For the Play Console, which rounds the corners itself. The App Store
+      // takes its icon from the iOS build.
+      Directory('store').createSync();
+      await _png('store/google-play-icon.png', 512);
 
       const web = 'web/icons/Icon';
       await _png('web/favicon.png', 32, corner: 0.2, logoWidth: 0.92);
@@ -41,24 +53,17 @@ void main() {
       }
       await _ico('windows/runner/resources/app_icon.ico', [16, 32, 48, 256]);
 
-      // No smoke for Apple: see castSmokes.
       const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
       for (final file in Directory(ios).listSync().whereType<File>()) {
         final name = RegExp(r'-([\d.]+)x[\d.]+@(\d)x\.png$');
         final match = name.firstMatch(file.path);
         if (match == null) continue;
         final size = double.parse(match[1]!) * int.parse(match[2]!);
-        await _png(file.path, size.round(), smokes: false, opaque: true);
+        await _png(file.path, size.round(), opaque: true);
       }
       const mac = 'macos/Runner/Assets.xcassets/AppIcon.appiconset';
       for (final size in [16, 32, 64, 128, 256, 512, 1024]) {
-        await _png(
-          '$mac/app_icon_$size.png',
-          size,
-          smokes: false,
-          corner: 0.22,
-          margin: 0.1,
-        );
+        await _png('$mac/app_icon_$size.png', size, corner: 0.22, margin: 0.1);
       }
     });
   });
@@ -71,9 +76,8 @@ Future<ui.Image> _draw(
   double logoWidth = 0.8,
   double corner = 0,
   double margin = 0,
-  bool smokes = true,
+  bool eyeWhites = true,
 }) {
-  const logo = DragLogoPainter.bounds;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(size.toDouble());
   final tile = const Rect.fromLTWH(0, 0, 1, 1).deflate(margin);
@@ -83,16 +87,47 @@ Future<ui.Image> _draw(
       Paint()..color = background,
     );
   }
-  final width = tile.width * logoWidth;
-  final scale = width / logo.width;
-  // Without smoke, only the letters need centring.
-  final middle = smokes ? logo.center.dy : DragLogoPainter.letterMiddle;
-  canvas.translate(0.5 - width / 2, 0.5 - (middle - logo.top) * scale);
+  const letters = DragLogoPainter.letterBounds;
+  canvas.translate(0.5, 0.5);
+  canvas.scale(tile.width * logoWidth / letters.width);
+  canvas.translate(-letters.center.dx, -letters.center.dy);
+  for (final (eye, slant) in const [
+    (Offset(134.5, -21), 4.0),
+    (Offset(191.5, -21), -4.0),
+  ]) {
+    _eye(canvas, eye, slant, white: eyeWhites);
+  }
+  canvas.translate(DragLogoPainter.bounds.left, DragLogoPainter.bounds.top);
   DragLogoPainter(
     drift: const AlwaysStoppedAnimation(0),
-    smokes: smokes,
-  ).paint(canvas, logo.size * scale);
+    smokes: false,
+  ).paint(canvas, DragLogoPainter.bounds.size);
   return recorder.endRecording().toImage(size, size);
+}
+
+/// An unimpressed eye in the bowl of a letter. The lid slopes by [slant] either
+/// side of the middle.
+void _eye(Canvas canvas, Offset at, double slant, {required bool white}) {
+  final ink = Paint()..color = AppColors.textPrimary;
+  canvas.save();
+  canvas.translate(at.dx, at.dy);
+  // A little under the letter's own stroke, so no gap shows.
+  canvas.clipPath(
+    Path()
+      ..addOval(Rect.fromCenter(center: Offset.zero, width: 30, height: 35)),
+  );
+  if (white) canvas.drawPaint(Paint()..color = AppColors.card);
+  canvas.drawCircle(const Offset(-3, 2), 7.5, ink);
+  canvas.drawPath(
+    Path()..addPolygon([
+      const Offset(-20, -20),
+      const Offset(20, -20),
+      Offset(20, -5 + slant),
+      Offset(-20, -5 - slant),
+    ], true),
+    ink,
+  );
+  canvas.restore();
 }
 
 Future<void> _png(
@@ -102,7 +137,7 @@ Future<void> _png(
   double logoWidth = 0.8,
   double corner = 0,
   double margin = 0,
-  bool smokes = true,
+  bool eyeWhites = true,
   bool opaque = false,
 }) async {
   final image = await _draw(
@@ -111,11 +146,11 @@ Future<void> _png(
     logoWidth: logoWidth,
     corner: corner,
     margin: margin,
-    smokes: smokes,
+    eyeWhites: eyeWhites,
   );
-  File(path).writeAsBytesSync(
-    opaque ? await _rgbPng(image) : await _encode(image),
-  );
+  File(
+    path,
+  ).writeAsBytesSync(opaque ? await _rgbPng(image) : await _encode(image));
 }
 
 Future<Uint8List> _encode(ui.Image image) async =>
