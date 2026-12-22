@@ -21,7 +21,7 @@ One flexible mascot character with **4 selectable personality skins**, chosen at
 
 **Speech:** personas talk in speech bubbles during their scene. The first line of each loop is about today's count; the rest go with the action, such as Winston greeting a lamp post. Logging a cigarette gets a spoken reply straight away.
 
-**Voice:** one or two short, plain sentences, the way a dry friend would text. No hype, no all-caps, no explaining the joke. Roast intensity teases the user about using the app, never about smoking more or less.
+**Voice:** one or two short, plain sentences, the way a dry friend would text. No hype, no all-caps, no explaining the joke. Roast intensity goes from a gentle nudge to properly rude, always about the user and never about the habit. No line promotes smoking or argues against it.
 
 | Persona | Voice | Example |
 |---|---|---|

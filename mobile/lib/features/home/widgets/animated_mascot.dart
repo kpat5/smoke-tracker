@@ -146,7 +146,7 @@ class _AnimatedMascotState extends State<AnimatedMascot>
           line,
           style: style,
           textScaler: textScaler,
-          maxWidth: math.min(width * 0.66, 300),
+          maxWidth: math.min(width * 0.8, 300),
         ),
     ];
   }

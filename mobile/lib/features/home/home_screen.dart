@@ -68,10 +68,13 @@ class _HomeBody extends ConsumerWidget {
   /// Screen height that Home fills with no room to spare.
   static const double _compactHeight = 600;
 
-  /// Clear sky kept between the logo and the stage for speech bubbles.
-  static const double _speechRoom = 16;
+  /// Sky kept above the stage for the logo and speech bubbles.
+  static const double _skyRoom = 92;
 
   static const double _logoHeight = 76;
+
+  /// Where there's no extra sky, so speech bubbles stay clear of it.
+  static const double _compactLogoHeight = 56;
 
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -160,6 +163,8 @@ class _HomeBody extends ConsumerWidget {
               0.0,
               (constraints.maxHeight - _compactHeight) / 2,
             );
+            final logoHeight =
+                extraSky < _skyRoom / 2 ? _compactLogoHeight : _logoHeight;
             return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -192,9 +197,13 @@ class _HomeBody extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const DragLogo(height: _logoHeight),
+                                DragLogo(height: logoHeight),
                                 SizedBox(
-                                  height: _speechRoom + extraSky + stageHeight,
+                                  height:
+                                      _skyRoom -
+                                      logoHeight +
+                                      extraSky +
+                                      stageHeight,
                                 ),
                               ],
                             ),
