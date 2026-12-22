@@ -7,7 +7,6 @@ import 'package:mobile/core/constants/personality.dart';
 import 'package:mobile/features/home/widgets/animated_mascot.dart';
 import 'package:mobile/features/home/widgets/persona_acts.dart';
 import 'package:mobile/features/home/widgets/speech_bubble.dart';
-import 'package:mobile/features/home/widgets/stick_figure.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/state/mascot_copy.dart';
 
