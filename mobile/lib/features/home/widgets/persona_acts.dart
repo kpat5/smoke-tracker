@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -132,7 +131,7 @@ abstract class PersonaAct {
       final trail = <Offset>[];
       final halves = <double>[];
       void draw() {
-        if (trail.length > 2) _ribbon(pen, trail, halves);
+        if (trail.length > 2) pen.ribbon(trail, halves);
         trail.clear();
         halves.clear();
       }
@@ -154,30 +153,6 @@ abstract class PersonaAct {
       }
       draw();
     }
-  }
-
-  void _ribbon(InkPen pen, List<Offset> trail, List<double> halves) {
-    final left = <Offset>[], right = <Offset>[];
-    for (var i = 0; i < trail.length; i++) {
-      final along =
-          trail[math.min(i + 1, trail.length - 1)] - trail[math.max(i - 1, 0)];
-      final across = Offset(-along.dy, along.dx) / math.max(along.distance, 1);
-      left.add(trail[i] + across * halves[i]);
-      right.add(trail[i] - across * halves[i]);
-    }
-    final outline = Path()..addPolygon([...left, ...right.reversed], true);
-    pen.canvas.drawPath(
-      outline,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, trail.first.dy),
-          Offset(0, trail.last.dy),
-          [
-            AppColors.card.withValues(alpha: 0.95),
-            AppColors.card.withValues(alpha: 0),
-          ],
-        ),
-    );
   }
 
   void _shadow(InkPen pen, double x, double height) => pen.oval(

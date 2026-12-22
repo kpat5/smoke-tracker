@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/user_controller.dart';
 import '../entries/entries_screen.dart';
 import '../home/home_screen.dart';
+import '../home/widgets/persona_acts.dart';
 import '../settings/settings_screen.dart';
 import '../stats/stats_screen.dart';
 
 /// Root scaffold holding the four bottom-nav tabs. An [IndexedStack] keeps each
 /// tab's state alive when switching.
-class HomeShell extends StatefulWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
   static const _tabs = [
@@ -28,6 +33,14 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final personality = ref.watch(
+      userProfileProvider.select((profile) => profile.valueOrNull?.personality),
+    );
+    // Home's ground runs on under the bar, down to the edge of the screen.
+    final ground =
+        _index == 0 && personality != null
+            ? PersonaAct.of(personality).floorColor
+            : null;
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -37,31 +50,46 @@ class _HomeShellState extends State<HomeShell> {
             TickerMode(enabled: i == _index, child: tab),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home_outlined),
-            activeIcon: const Icon(Icons.home),
-            label: l10n.tabHome,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.list_alt_outlined),
-            activeIcon: const Icon(Icons.list_alt),
-            label: l10n.tabEntries,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.bar_chart_outlined),
-            activeIcon: const Icon(Icons.bar_chart),
-            label: l10n.tabStats,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.settings_outlined),
-            activeIcon: const Icon(Icons.settings),
-            label: l10n.tabSettings,
-          ),
-        ],
+      bottomNavigationBar: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Android's own buttons sit on the same colour, without its white tint.
+        value: SystemUiOverlayStyle(
+          systemNavigationBarColor: ground ?? AppColors.background,
+          systemNavigationBarIconBrightness: Brightness.dark,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: BottomNavigationBar(
+          backgroundColor: ground,
+          // Orange and grey are too faint on the persona's colour.
+          selectedItemColor: ground == null ? null : AppColors.textPrimary,
+          unselectedItemColor:
+              ground == null
+                  ? null
+                  : AppColors.textPrimary.withValues(alpha: 0.7),
+          currentIndex: _index,
+          onTap: (i) => setState(() => _index = i),
+          items: [
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home),
+              label: l10n.tabHome,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.list_alt_outlined),
+              activeIcon: const Icon(Icons.list_alt),
+              label: l10n.tabEntries,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.bar_chart_outlined),
+              activeIcon: const Icon(Icons.bar_chart),
+              label: l10n.tabStats,
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.settings_outlined),
+              activeIcon: const Icon(Icons.settings),
+              label: l10n.tabSettings,
+            ),
+          ],
+        ),
       ),
     );
   }
