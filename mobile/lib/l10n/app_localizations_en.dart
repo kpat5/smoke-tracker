@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statSpentTodayLabel => 'SPENT TODAY';
 
   @override
+  String get healthWarning => 'Smoking is injurious to health.';
+
+  @override
   String get ctaJustSmoked => 'I just smoked';
 
   @override

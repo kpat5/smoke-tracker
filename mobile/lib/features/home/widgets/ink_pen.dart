@@ -138,6 +138,7 @@ class InkPen {
     List<Offset> trail,
     List<double> halves, {
     double solid = 0,
+    double opacity = 1,
   }) {
     final left = <Offset>[], right = <Offset>[];
     for (var i = 0; i < trail.length; i++) {
@@ -154,7 +155,7 @@ class InkPen {
           Offset(0, trail.first.dy),
           Offset(0, trail.last.dy),
           [
-            AppColors.card.withValues(alpha: 0.95),
+            AppColors.card.withValues(alpha: 0.95 * opacity),
             AppColors.card.withValues(alpha: 0),
           ],
           [solid, 1],

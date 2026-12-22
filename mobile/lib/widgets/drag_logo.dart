@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
 import '../features/home/widgets/ink_pen.dart';
 import '../features/home/widgets/stick_figure.dart';
 import '../l10n/app_localizations.dart';
 
-/// The app's name, inked in the same line as the personas, with the tail of the
-/// "g" lit and smoking. The smoke drifts, or holds still under reduce-motion.
+/// The app's name, inked in the same line as the personas, with smoke
+/// curling off the tail of the "g". The smoke drifts, or holds still under
+/// reduce-motion. Smoke only: nothing here may look like a cigarette, because
+/// Google Play bans featuring tobacco products.
 ///
 /// The app icons are this drawing too: `tool/render_icons.dart` makes them.
 class DragLogo extends StatefulWidget {
@@ -115,11 +116,6 @@ class DragLogoPainter extends CustomPainter {
     final pen = InkPen(canvas, 0);
     if (smokes) _smoke(pen);
     pen.shape(_letters, width: _weight);
-    if (smokes) {
-      // Rimmed in ink, so it shows up on an orange background too.
-      canvas.drawCircle(_tip, 9, Paint()..color = InkPen.ink);
-      canvas.drawCircle(_tip, 5.5, Paint()..color = AppColors.accent);
-    }
     canvas.restore();
   }
 

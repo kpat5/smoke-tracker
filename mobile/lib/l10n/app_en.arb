@@ -11,6 +11,7 @@
 
   "statTodayLabel": "TODAY",
   "statSpentTodayLabel": "SPENT TODAY",
+  "healthWarning": "Smoking is injurious to health.",
   "ctaJustSmoked": "I just smoked",
   "logEarlier": "Log earlier ›",
   "quickLogPriceLabel": "{price} per cigarette",

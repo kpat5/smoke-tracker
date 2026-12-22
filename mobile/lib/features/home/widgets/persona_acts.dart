@@ -112,6 +112,9 @@ abstract class PersonaAct {
   /// Returns the middle of the head, which is where speech comes from.
   Offset paint(InkPen pen, double t, double halfWidth, double pop, double talk);
 
+  /// How much they are smoking at [t], 0..1.
+  double smoking(double t) => 1;
+
   /// Roughly where the lit end of the cigarette is at [t].
   Offset emberAt(double t, double halfWidth);
 
@@ -130,8 +133,10 @@ abstract class PersonaAct {
     for (final (waves, width) in const [(3, 1.0), (5, 0.6)]) {
       final trail = <Offset>[];
       final halves = <double>[];
+      var from = 0.0;
       void draw() {
-        if (trail.length > 2) pen.ribbon(trail, halves);
+        // Smoke that has left the cigarette behind is already fading.
+        if (trail.length > 2) pen.ribbon(trail, halves, opacity: 1 - from);
         trail.clear();
         halves.clear();
       }
@@ -139,6 +144,11 @@ abstract class PersonaAct {
       for (var i = 0; i < points; i++) {
         final k = i / (points - 1);
         final born = (t - age * k) % seconds;
+        final strength = smoking(born);
+        if (strength == 0) {
+          draw();
+          continue;
+        }
         final ember = emberAt(born, halfWidth);
         // Whole waves per loop, so the curl joins up at the seam.
         final curl = math.sin(2 * math.pi * waves * born * 2 / seconds + waves);
@@ -148,8 +158,9 @@ abstract class PersonaAct {
         if (trail.isNotEmpty && (at.dx - trail.last.dx).abs() > halfWidth) {
           draw();
         }
+        if (trail.isEmpty) from = k;
         trail.add(at);
-        halves.add((1.2 + 11 * k * (1.3 - k)) * width * (1 + pop));
+        halves.add((1.2 + 11 * k * (1.3 - k)) * width * strength * (1 + pop));
       }
       draw();
     }
@@ -804,11 +815,13 @@ class _BlazeAct extends PersonaAct {
     return -34 * math.pow(1 - span(t, 7.1, 7.6), 2).toDouble();
   }
 
+  /// Only while standing about, puzzled. Never with the sprint or the jumps:
+  /// Google Play bans suggesting that tobacco makes anyone more athletic.
   @override
-  Offset emberAt(double t, double halfWidth) => Offset(
-    _x(t, _offstage(halfWidth)) + 27 + 26 * during(t, 3.9, _dash, 6.9, 7.2),
-    -122 - _jumpHeight * _air(t),
-  );
+  double smoking(double t) => during(t, 10.5, 10.9, 13.2, 13.6);
+
+  @override
+  Offset emberAt(double t, double halfWidth) => const Offset(19, -111);
 
   @override
   Offset paint(
@@ -929,12 +942,10 @@ class _BlazeAct extends PersonaAct {
         color: AppColors.accentDeep,
       ),
     );
-    figure.drawCigarette(
-      pen,
-      look: Offset(running ? 0 : -6, -3 * puzzled),
+    if (smoking(t) > 0) {
       // Droops while the thought is missing.
-      angle: 0.2 - 0.6 * puzzled,
-    );
+      figure.drawCigarette(pen, look: const Offset(-6, -3), angle: -0.4);
+    }
     figure.drawArmR(pen);
 
     if (running && x.abs() < off) {

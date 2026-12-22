@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/personality.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../state/mascot_copy.dart';
 import 'ink_pen.dart';
 import 'persona_acts.dart';
@@ -12,6 +14,8 @@ import 'speech_bubble.dart';
 /// looping scene across the full width they are given. Drawn entirely in
 /// Flutter (no art asset). They talk in speech bubbles as they go, and logging a
 /// cigarette makes them jump and say [line] on the spot.
+///
+/// A health warning is written on the floor, so it goes wherever they do.
 ///
 /// Fills its parent. The stage takes the bottom [stageHeight]; anything above it
 /// is open sky for speech and smoke.
@@ -166,6 +170,23 @@ class _AnimatedMascotState extends State<AnimatedMascot>
                 bubbles: _bubbles,
                 holdFirstLine: _reduceMotion,
                 stageHeight: widget.stageHeight,
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.xs,
+                  ),
+                  // One line at any text size, to stay clear of their feet.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      AppLocalizations.of(context).healthWarning,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
               ),
             );
           },
