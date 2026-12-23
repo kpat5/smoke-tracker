@@ -6,136 +6,310 @@ enum MascotScenario { zeroToday, someToday, manyToday }
 
 /// The mascot copy bank and the line-selection logic.
 ///
-/// This is content selected by logic (personality × scenario), not fixed UI
-/// chrome, which is why it lives here as a structured, localization-ready map
-/// rather than in the `.arb` files (gen-l10n is awkward for randomly-picked
-/// arrays of lines). Lines are templates: the `{count}` token is interpolated,
-/// so there are no hardcoded numbers baked into the copy.
+/// This is content selected by logic (personality × scenario × intensity), not
+/// fixed UI chrome, which is why it lives here as a structured,
+/// localization-ready map rather than in the `.arb` files (gen-l10n is awkward
+/// for randomly-picked arrays of lines). Lines are templates: the `{count}`
+/// token is interpolated, so there are no hardcoded numbers in the copy.
 ///
-/// Per the neutral-stance rule, no line ever judges smoking more or less — it
-/// only reacts to the number.
+/// Voice: one short, plain sentence or two, the way a dry friend would text it.
+/// No hype, no stage directions, no explaining the joke. Per the neutral-stance
+/// rule, no line ever judges smoking more or less. [RoastIntensity] sharpens
+/// how the persona teases the user about the app, never about the habit.
 abstract final class MascotCopy {
   const MascotCopy._();
 
-  /// Picks a line for Home based on today's [count].
-  ///
-  /// [intensity] nudges which line is chosen so changing the roast slider in
-  /// Settings produces visibly different copy.
+  /// Picks a line for Home based on today's [count] and the [intensity] tier.
   static String homeLine({
     required Personality personality,
     required RoastIntensity intensity,
     required int count,
   }) {
-    final scenario = scenarioFor(count);
-    final lines = _bank[personality]![scenario]!;
-    final index = (count + intensity.index) % lines.length;
-    return lines[index].replaceAll('{count}', '$count');
+    final lines = _bank[personality]![scenarioFor(count)]![intensity]!;
+    return lines[count % lines.length].replaceAll('{count}', '$count');
   }
 
+  /// What the persona says during the rest of their scene, in the order it
+  /// happens. These go with the action on stage, so they stay the same at every
+  /// roast intensity.
+  static List<String> sceneLines(Personality personality) =>
+      switch (personality) {
+        Personality.nonchalant => const [
+          "Oh. You again.",
+          "I can feel you up there.",
+        ],
+        Personality.caring => const [
+          "Oh no. Hang on, I'm coming.",
+          "There you are.",
+        ],
+        Personality.excited => const [
+          "Wait. What was this for?",
+          "Never mind. Again!",
+        ],
+        Personality.irritable => const [
+          "Ow. Every time.",
+          "What are you looking at?",
+          "Oh, come on.",
+        ],
+        Personality.gentleman => const [
+          "Evening, lamp post.",
+          "Still got it.",
+        ],
+      };
+
   /// Buckets today's [count] into the scenario the mascot reacts to. Shared by
-  /// the copy selection and the mascot's expression/idle energy.
+  /// the copy selection and the mascot's tempo.
   static MascotScenario scenarioFor(int count) {
     if (count == 0) return MascotScenario.zeroToday;
     if (count >= 10) return MascotScenario.manyToday;
     return MascotScenario.someToday;
   }
 
-  static const Map<Personality, Map<MascotScenario, List<String>>> _bank = {
-    // Ash — nonchalant. Extra lines; maximally unbothered.
+  static const Map<
+    Personality,
+    Map<MascotScenario, Map<RoastIntensity, List<String>>>
+  >
+  _bank = {
+    // Ash — barely awake. Says the minimum.
     Personality.nonchalant: {
-      MascotScenario.zeroToday: [
-        "Zero. Or not. Whatever works.",
-        "Nothing logged. I'm not fussed either way.",
-        "Empty. Cool. Or not cool. Hard to care.",
-        "Still zero. Anyway.",
-        "No logs yet. Sure. Fine. Exists, I guess.",
-      ],
-      MascotScenario.someToday: [
-        "{count}. Sure. Whatever.",
-        "That's {count}, I guess. Not that it matters.",
-        "{count} logged. Cool story.",
-        "Oh. {count}. Neat. Or not. Meh.",
-        "{count}. Noted. Barely.",
-      ],
-      MascotScenario.manyToday: [
-        "{count}. Huh. Anyway.",
-        "{count} today. I'd react but... effort.",
-        "That's {count}. And? Moving on.",
-        "{count}. Wild. Or normal. Couldn't tell you.",
-        "{count} logged. Cool. Whatever this is.",
-      ],
+      MascotScenario.zeroToday: {
+        RoastIntensity.mild: [
+          "Nothing yet. Same here.",
+          "Quiet one.",
+        ],
+        RoastIntensity.medium: [
+          "Zero. I've been lying here too.",
+          "Nothing to report. My favourite kind of report.",
+        ],
+        RoastIntensity.savage: [
+          "You opened this to look at a zero.",
+          "Zero. And you still came to check.",
+        ],
+      },
+      MascotScenario.someToday: {
+        RoastIntensity.mild: [
+          "{count} today. Okay.",
+          "That's {count} today. I was nearly asleep.",
+          "{count} today. Mm.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I'd write it down, but you just did.",
+          "{count} today. The bird was more of an event.",
+          "You said {count} today. I said mm-hm.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. You could've just remembered that.",
+          "{count} today. I've had longer talks with the bird.",
+          "You tap, I lie here. {count} times today.",
+        ],
+      },
+      MascotScenario.manyToday: {
+        RoastIntensity.mild: [
+          "{count} today. Long day.",
+          "{count} today. Is it still going?",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I'm tired just watching.",
+          "{count} today. The bird went home hours ago.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. That button knows you better than I do.",
+          "{count} today. Your thumb has moved more than I have.",
+        ],
+      },
     },
-    // Ember — caring and shy.
+    // Ember — warm and a bit shy. Talks like a friend, not a poster.
     Personality.caring: {
-      MascotScenario.zeroToday: [
-        "Nothing yet... and that's totally okay, no pressure.",
-        "A quiet start. I'm just really glad you're here.",
-        "Zero so far. Take all the time you need, honestly.",
-      ],
-      MascotScenario.someToday: [
-        "{count} logged. Thank you for telling me, truly.",
-        "Oh, {count}. I hope you're being gentle with yourself today.",
-        "That's {count}. I'm right here either way, okay?",
-      ],
-      MascotScenario.manyToday: [
-        "{count} today. Um... I just want you to know I'm around.",
-        "{count}. However your day is going, I'm quietly rooting for you.",
-        "That's {count}. Sending you a little kindness. Softly.",
-      ],
+      MascotScenario.zeroToday: {
+        RoastIntensity.mild: [
+          "Hi. Nothing down yet.",
+          "Hey, you. Nothing yet.",
+        ],
+        RoastIntensity.medium: [
+          "Nothing yet. I was watering anyway.",
+          "Blank page. I like the quiet.",
+        ],
+        RoastIntensity.savage: [
+          "Nothing yet. So you just came to see me.",
+          "Zero. I'll pretend you're here for the flower.",
+        ],
+      },
+      MascotScenario.someToday: {
+        RoastIntensity.mild: [
+          "That's {count} today. How's the day going?",
+          "{count} so far today. Got it.",
+          "{count} today. Is it nice out there?",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I saved you a spot by the fence.",
+          "{count} today. You look like you've got a story.",
+          "{count} today. The flower says hi.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. You tell me before you tell your friends.",
+          "{count} today. That button gets more attention than my flower.",
+          "{count} today, and you never ask how I am.",
+        ],
+      },
+      MascotScenario.manyToday: {
+        RoastIntensity.mild: [
+          "{count} today. Full day, huh.",
+          "{count} today. Come sit down a minute.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I've refilled this can twice since.",
+          "{count} today. Tell me about it, or don't.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. We talk more than most couples.",
+          "{count} today. The flower's starting to recognise you.",
+        ],
+      },
     },
-    // Blaze — excited, loses the thread mid-sentence.
+    // Blaze — quick, warm, always losing the thread. No shouting.
     Personality.excited: {
-      MascotScenario.zeroToday: [
-        "ZERO!! A totally blank day and honestly?! THRILLING!!",
-        "Nothing yet and ANYTHING could happen!! I love when— wait—",
-        "Zero logs!! A FRESH START!! I love fresh— sorry, got excited.",
-      ],
-      MascotScenario.someToday: [
-        "{count}!!! WE'RE DOING NUMBERS!! This is the best— what was I—",
-        "OH IT'S {count}!! Amazing!! Incredible!! I forgot my point!!",
-        "{count}?!! LET'S GOOO!! Wait— going where— doesn't matter, {count}!!",
-      ],
-      MascotScenario.manyToday: [
-        "{count}!!! DOUBLE DIGITS!! I'm SO— hold on, I lost it—",
-        "WHOA, {count}!! That is SO MANY!! I'm too excited to— what?",
-        "{count} TODAY?!! Somebody get a BANNER!! Or a— I forgot!!",
-      ],
+      MascotScenario.zeroToday: {
+        RoastIntensity.mild: [
+          "Zero. Okay. What are we doing?",
+          "Nothing yet. I just got here.",
+        ],
+        RoastIntensity.medium: [
+          "Zero. I ran all this way for a zero.",
+          "Blank. I had a thing to say about that.",
+        ],
+        RoastIntensity.savage: [
+          "Zero. I did a star jump for this.",
+          "Nothing. You unlocked your phone for nothing.",
+        ],
+      },
+      MascotScenario.someToday: {
+        RoastIntensity.mild: [
+          "{count} today! Wait, what was I saying?",
+          "That's {count} today. I threw confetti, it's fine.",
+          "{count} today. Hang on, lost it.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I had a speech. It's gone.",
+          "{count} today. Someone's sweeping this up, and it isn't me.",
+          "{count} today. No idea why I'm running.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. You tap, I sprint. Seems unfair.",
+          "{count} today. I've forgotten more than you've logged.",
+          "{count} today. My attention span is shorter than your break.",
+        ],
+      },
+      MascotScenario.manyToday: {
+        RoastIntensity.mild: [
+          "{count} today. I'd lost count. Luckily you hadn't.",
+          "{count} today. That's a lot of laps for me.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. We're out of confetti.",
+          "{count} today. I need to sit down and I don't know how.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. I'm the one running and you're the one on a break.",
+          "{count} today. The confetti guy wants a word with you.",
+        ],
+      },
     },
-    // Cinder — angry and irritated, cares very little.
+    // Cinder — short fuse, short sentences. Annoyed at being bothered,
+    // never at the habit.
     Personality.irritable: {
-      MascotScenario.zeroToday: [
-        "Zero. Great. Can I go now?",
-        "Nothing logged. Don't make me say more.",
-        "Empty. Thrilled. Obviously.",
-      ],
-      MascotScenario.someToday: [
-        "{count}. There. Happy?",
-        "It's {count}. Was that worth interrupting me for?",
-        "{count}. Ugh. Fine. Noted.",
-      ],
-      MascotScenario.manyToday: [
-        "{count}. Yeah. And? Leave it.",
-        "{count} today. Stop looking at me.",
-        "It's {count}. Wow. Amazing. Whatever.",
-      ],
+      MascotScenario.zeroToday: {
+        RoastIntensity.mild: [
+          "Zero. What do you want?",
+          "Nothing. Good talk.",
+        ],
+        RoastIntensity.medium: [
+          "Zero. You woke me up for that.",
+          "Nothing here. Mind the can.",
+        ],
+        RoastIntensity.savage: [
+          "It's zero. You can read.",
+          "Zero. Go bother the others.",
+        ],
+      },
+      MascotScenario.someToday: {
+        RoastIntensity.mild: [
+          "{count} today. Fine.",
+          "{count} today. Noted. Move along.",
+          "Yep. {count} today.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. I was in the middle of something.",
+          "{count} today. The can started it.",
+          "{count} today. Don't make it a conversation.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. Five of us, and you picked me.",
+          "{count} today. Ask the can if it cares.",
+          "{count} today. I liked you better before you tapped.",
+        ],
+      },
+      MascotScenario.manyToday: {
+        RoastIntensity.mild: [
+          "{count} today. I can count, thanks.",
+          "{count} today. Oh good, you again.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. Every time I sit down.",
+          "{count} today. The can and I need some space.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. I've been hit in the head less often.",
+          "{count} today. Get your own wall.",
+        ],
+      },
     },
-    // Winston — classy gentleman, impeccable grammar, dry wit.
+    // Winston — courteous and dry. The joke is in what goes unsaid.
     Personality.gentleman: {
-      MascotScenario.zeroToday: [
-        "Nothing as yet. A blank ledger has its own quiet dignity.",
-        "Zero entries. We begin, as always, impeccably.",
-        "The tally stands at nil. Splendidly uneventful.",
-      ],
-      MascotScenario.someToday: [
-        "{count} thus far. Duly and elegantly recorded.",
-        "Ah, {count}. A most respectable figure to report.",
-        "That would be {count}. Noted with the utmost precision.",
-      ],
-      MascotScenario.manyToday: [
-        "{count} today — a positively bustling ledger, if I may say.",
-        "We have reached {count}. One does keep marvellous records.",
-        "{count}, precisely. The numbers are, as ever, in fine order.",
-      ],
+      MascotScenario.zeroToday: {
+        RoastIntensity.mild: [
+          "Nothing to enter yet. Good day to you.",
+          "The page is blank. So is my diary.",
+        ],
+        RoastIntensity.medium: [
+          "Nil. I polished the monocle for this.",
+          "Nothing yet. I took the long way round.",
+        ],
+        RoastIntensity.savage: [
+          "Nil. And yet here you are, admiring it.",
+          "Nothing. You do like to be early.",
+        ],
+      },
+      MascotScenario.someToday: {
+        RoastIntensity.mild: [
+          "{count} today. Entered in ink.",
+          "That makes {count} today. So entered.",
+          "{count} today, by my count and yours.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. My tailor keeps worse records.",
+          "{count} today. I tipped my hat each time.",
+          "{count} today. The lamp post sends its regards.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. You tap like someone hailing a cab.",
+          "{count} today. I've had shorter engagements.",
+          "{count} today. I'd applaud, but I'm holding a cane.",
+        ],
+      },
+      MascotScenario.manyToday: {
+        RoastIntensity.mild: [
+          "{count} today. I've started a second page.",
+          "{count} today. The ledger is filling up.",
+        ],
+        RoastIntensity.medium: [
+          "{count} today. The hat has been off more than on.",
+          "{count} today. I may need a smaller pen.",
+        ],
+        RoastIntensity.savage: [
+          "{count} today. My accountant asked after you.",
+          "{count} today. I've known dukes with less paperwork.",
+        ],
+      },
     },
   };
 }
