@@ -60,6 +60,7 @@ class ProfileRows extends Table {
   TextColumn get timezone => text()();
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get onboarded => boolean().withDefault(const Constant(false))();
+  BoolColumn get pricedPerPack => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

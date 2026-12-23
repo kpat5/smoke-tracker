@@ -97,10 +97,14 @@ void main() {
     expect(saved.createdAt, profile.createdAt);
   });
 
-  test('upgrading from version 1 keeps the logs and the profile', () async {
-    final old = AppDatabase(
-      executor: NativeDatabase.memory(
-        setup: (raw) => raw.execute('''
+  for (final version in [1, 2]) {
+    test(
+      'upgrading from version $version keeps the logs and the profile',
+      () async {
+        final old = AppDatabase(
+          executor: NativeDatabase.memory(
+            setup:
+                (raw) => raw.execute('''
           CREATE TABLE log_entry_rows (log_id TEXT NOT NULL PRIMARY KEY,
             user_id TEXT NOT NULL, occurred_at INTEGER NOT NULL,
             logged_at INTEGER NOT NULL, cost_snapshot REAL NOT NULL,
@@ -118,15 +122,23 @@ void main() {
              currency_snapshot) VALUES ('kept', 'me', 1, 1, 17, '₹');
           INSERT INTO profile_rows VALUES (0, 'INR', '₹', 340, 20, 'caring',
             'mild', 'Asia/Kolkata', 1);
-          PRAGMA user_version = 1;
+          ${version < 2 ? '' : '''
+          ALTER TABLE profile_rows
+            ADD COLUMN onboarded INTEGER NOT NULL DEFAULT 0;
+          UPDATE profile_rows SET onboarded = 1;'''}
+          PRAGMA user_version = $version;
         '''),
-      ),
+          ),
+        );
+        addTearDown(old.close);
+        expect((await old.allLogs()).single.logId, 'kept');
+        final profile = await old.getProfile();
+        expect(profile.packPrice, 340);
+        expect(profile.personality, Personality.caring);
+        expect(profile.onboarded, version == 2);
+        expect(profile.costPerCigarette, 17);
+        expect(profile.pricedPerPack, isTrue);
+      },
     );
-    addTearDown(old.close);
-    expect((await old.allLogs()).single.logId, 'kept');
-    final profile = await old.getProfile();
-    expect(profile.packPrice, 340);
-    expect(profile.personality, Personality.caring);
-    expect(profile.onboarded, isFalse);
-  });
+  }
 }

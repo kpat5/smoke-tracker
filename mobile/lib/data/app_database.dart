@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'smoke_tracker'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -30,6 +30,7 @@ class AppDatabase extends _$AppDatabase {
         currencySymbol: '₹',
         packPrice: 300,
         cigarettesPerPack: 20,
+        pricedPerPack: true,
         personality: Personality.excited,
         roastIntensity: RoastIntensity.medium,
         timezone: 'Asia/Kolkata',
@@ -46,6 +47,7 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(profileRows, profileRows.onboarded);
+      if (from < 3) await m.addColumn(profileRows, profileRows.pricedPerPack);
     },
   );
 

@@ -134,44 +134,76 @@ class SettingsScreen extends ConsumerWidget {
                   style: text.titleMedium,
                 ),
               ),
-              SegmentedButton<RoastIntensity>(
-                style: SegmentedButton.styleFrom(
-                  backgroundColor: AppColors.card,
-                  selectedBackgroundColor: AppColors.textPrimary,
-                  selectedForegroundColor: AppColors.card,
-                  side: const BorderSide(
-                    color: AppColors.textPrimary,
-                    width: 2.6,
-                  ),
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                segments: [
-                  for (final r in RoastIntensity.values)
-                    ButtonSegment(value: r, label: Text(r.label(l10n))),
-                ],
-                selected: {profile.roastIntensity},
-                showSelectedIcon: false,
-                onSelectionChanged:
-                    (s) => save(profile.copyWith(roastIntensity: s.first)),
+              _InkChoice(
+                options: {
+                  for (final r in RoastIntensity.values) r: r.label(l10n),
+                },
+                selected: profile.roastIntensity,
+                onSelected: (r) => save(profile.copyWith(roastIntensity: r)),
               ),
 
               _Heading(l10n.settingsSectionTracking),
+              _InkChoice(
+                options: {
+                  false: l10n.settingsPricePerCigarette,
+                  true: l10n.settingsPricePerPack,
+                },
+                selected: profile.pricedPerPack,
+                onSelected: (v) => save(profile.copyWith(pricedPerPack: v)),
+              ),
+              const SizedBox(height: AppSpacing.md),
               InkSheet(
                 children: [
-                  _ValueTile(
-                    title: l10n.settingsPackPrice,
-                    value: Formatting.cost(
-                      profile.packPrice,
-                      profile.currencySymbol,
+                  if (profile.pricedPerPack) ...[
+                    _ValueTile(
+                      title: l10n.settingsPackPrice,
+                      value: Formatting.cost(
+                        profile.packPrice,
+                        profile.currencySymbol,
+                      ),
+                      onTap:
+                          () => _editNumber(
+                            context,
+                            title: l10n.settingsPackPrice,
+                            initial: Formatting.editable(profile.packPrice),
+                            onSubmit:
+                                (v) => save(profile.copyWith(packPrice: v)),
+                          ),
                     ),
-                    onTap:
-                        () => _editNumber(
-                          context,
-                          title: l10n.settingsPackPrice,
-                          initial: Formatting.editable(profile.packPrice),
-                          onSubmit: (v) => save(profile.copyWith(packPrice: v)),
-                        ),
-                  ),
+                    _ValueTile(
+                      title: l10n.settingsCigarettesPerPack,
+                      value: '${profile.cigarettesPerPack}',
+                      onTap:
+                          () => _editNumber(
+                            context,
+                            title: l10n.settingsCigarettesPerPack,
+                            initial: profile.cigarettesPerPack.toString(),
+                            onSubmit:
+                                (v) => save(
+                                  profile.copyWith(
+                                    cigarettesPerPack: v.round(),
+                                  ),
+                                ),
+                          ),
+                    ),
+                  ] else
+                    _ValueTile(
+                      title: l10n.quickLogPriceDialogTitle,
+                      value: Formatting.cost(
+                        profile.costPerCigarette,
+                        profile.currencySymbol,
+                      ),
+                      onTap:
+                          () => _editNumber(
+                            context,
+                            title: l10n.quickLogPriceDialogTitle,
+                            initial: Formatting.editable(
+                              profile.costPerCigarette,
+                            ),
+                            onSubmit:
+                                (v) => save(profile.withCostPerCigarette(v)),
+                          ),
+                    ),
                   _ValueTile(
                     title: l10n.settingsCurrency,
                     value: profile.currency.label,
@@ -184,20 +216,6 @@ class SettingsScreen extends ConsumerWidget {
                         save(profile.copyWith(currency: picked));
                       }
                     },
-                  ),
-                  _ValueTile(
-                    title: l10n.settingsCigarettesPerPack,
-                    value: '${profile.cigarettesPerPack}',
-                    onTap:
-                        () => _editNumber(
-                          context,
-                          title: l10n.settingsCigarettesPerPack,
-                          initial: profile.cigarettesPerPack.toString(),
-                          onSubmit:
-                              (v) => save(
-                                profile.copyWith(cigarettesPerPack: v.round()),
-                              ),
-                        ),
                   ),
                 ],
               ),
@@ -320,6 +338,40 @@ class _PersonaOption extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A row of options to pick one from, in Home's ink.
+class _InkChoice<T> extends StatelessWidget {
+  const _InkChoice({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  /// Every option with its label.
+  final Map<T, String> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<T>(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: AppColors.card,
+        selectedBackgroundColor: AppColors.textPrimary,
+        selectedForegroundColor: AppColors.card,
+        side: const BorderSide(color: AppColors.textPrimary, width: 2.6),
+        minimumSize: const Size.fromHeight(52),
+      ),
+      segments: [
+        for (final MapEntry(:key, :value) in options.entries)
+          ButtonSegment(value: key, label: Text(value)),
+      ],
+      selected: {selected},
+      showSelectedIcon: false,
+      onSelectionChanged: (s) => onSelected(s.first),
     );
   }
 }

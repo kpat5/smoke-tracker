@@ -153,7 +153,7 @@ abstract class AppLocalizations {
   /// **'Log earlier ›'**
   String get logEarlier;
 
-  /// Tappable price shown above the quick-log button, worked out from the pack price in Settings
+  /// Tappable price shown above the quick-log button, the price saved in Settings
   ///
   /// In en, this message translates to:
   /// **'{price} per cigarette'**
@@ -411,6 +411,18 @@ abstract class AppLocalizations {
   /// **'Your data'**
   String get settingsSectionData;
 
+  /// No description provided for @settingsPricePerCigarette.
+  ///
+  /// In en, this message translates to:
+  /// **'Per cigarette'**
+  String get settingsPricePerCigarette;
+
+  /// No description provided for @settingsPricePerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Per pack'**
+  String get settingsPricePerPack;
+
   /// No description provided for @settingsPackPrice.
   ///
   /// In en, this message translates to:
@@ -588,7 +600,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureStats.
   ///
   /// In en, this message translates to:
-  /// **'Stats does the maths. Set your pack price in Settings to keep it honest.'**
+  /// **'Stats does the maths. Set your price in Settings to keep it honest.'**
   String get onboardingFeatureStats;
 
   /// No description provided for @onboardingFeaturesLine.

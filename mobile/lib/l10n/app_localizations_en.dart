@@ -172,6 +172,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionData => 'Your data';
 
   @override
+  String get settingsPricePerCigarette => 'Per cigarette';
+
+  @override
+  String get settingsPricePerPack => 'Per pack';
+
+  @override
   String get settingsPackPrice => 'Pack price';
 
   @override
@@ -261,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFeatureTrigger => 'Tag the trigger: coffee, stress, that one friend.';
 
   @override
-  String get onboardingFeatureStats => 'Stats does the maths. Set your pack price in Settings to keep it honest.';
+  String get onboardingFeatureStats => 'Stats does the maths. Set your price in Settings to keep it honest.';
 
   @override
   String get onboardingFeaturesLine => 'I\'ll explain! It\'s easy. It\'s, um.';

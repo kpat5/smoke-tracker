@@ -141,5 +141,34 @@ void main() {
       await tap(tester, find.text('Home'));
       expect(find.text('€15 per cigarette'), findsOneWidget);
     });
+
+    testWidgets('Settings takes a price per cigarette or per pack', (
+      tester,
+    ) async {
+      await open(tester);
+      await tap(tester, find.text('Settings'));
+      expect(find.text('Cigarettes per pack'), findsOneWidget);
+      await tester.ensureVisible(find.text('Per cigarette'));
+      await tap(tester, find.text('Per cigarette'));
+      expect(find.text('Pack price'), findsNothing);
+      expect(find.text('Cigarettes per pack'), findsNothing);
+
+      await tap(tester, find.text('Price per cigarette'));
+      await tester.enterText(find.byType(TextField), '18');
+      await tap(tester, find.text('Save'));
+      expect(find.text('₹18'), findsOneWidget);
+
+      await tap(tester, find.text('Home'));
+      await tap(tester, find.text('I just smoked'));
+      expect(find.text('₹18 per cigarette'), findsOneWidget);
+      expect((await db.allLogs()).single.costSnapshot, 18);
+      expect((await db.getProfile()).pricedPerPack, isFalse);
+
+      // Going back shows the pack that price makes.
+      await tap(tester, find.text('Settings'));
+      await tap(tester, find.text('Per pack'));
+      expect(find.text('₹360'), findsOneWidget);
+      expect(find.text('20'), findsOneWidget);
+    });
   });
 }

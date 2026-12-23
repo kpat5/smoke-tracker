@@ -36,7 +36,7 @@ The full bank is in `mobile/lib/state/mascot_copy.dart`.
 ## 4. Screens & Flow
 
 **Onboarding (once):**
-Four swipeable, skippable pages laid out like Home, each hosted by a persona: what Drag is (Winston), what it does (Blaze), no judgement (Cinder), and pick your persona with a live preview. The pick opens Home. Pack price and roast intensity stay in Settings.
+Four swipeable, skippable pages laid out like Home, each hosted by a persona: what Drag is (Winston), what it does (Blaze), no judgement (Cinder), and pick your persona with a live preview. The pick opens Home. Price and roast intensity stay in Settings.
 
 **Home (Tab 1):**
 One picture in the persona's colours. The persona's scene plays edge to edge with their speech bubbles in the sky above, and the ground below carries today's count, hand-drawn tally marks and spend. Then price and trigger (changing the price or its currency here saves it to Settings, so it holds for every later log; the trigger is for one log only), one large "I just smoked" button, and a smaller "Log earlier ›" link. There is no entries list on Home, so the one-tap action stays the point of the screen.
@@ -51,6 +51,6 @@ Two depths. Tap once = saved instantly with `occurredAt = now`. Expand for more:
 Time-range switch (week / month / all-time) → charts for count over time, cost over time, breakdown by trigger tag, time-of-day/day-of-week patterns. Weekly recap (shareable card) surfaces here, either auto-prompted when a new week completes or generated on demand.
 
 **Settings (Tab 4):**
-Laid out like Home: the persona's scene plays on top, and picking another portrait or roast intensity below changes it on the spot. Edit currency/pack price/cigarettes-per-pack (with a note that past entries keep their original cost and currency; totals never add different currencies together) → change mascot personality/roast intensity anytime → export data as CSV → delete account/data → short "why this app is neutral" statement.
+Laid out like Home: the persona's scene plays on top, and picking another portrait or roast intensity below changes it on the spot. Choose to give the price per cigarette, or per pack with the number in it, and edit it and its currency (with a note that past entries keep their original cost and currency; totals never add different currencies together) → change mascot personality/roast intensity anytime → export data as CSV → delete account/data → short "why this app is neutral" statement.
 
 **Bottom nav: Home / Entries / Stats / Settings** — four tabs total, so the entries list gets its own dedicated space instead of competing with Home's single-action purpose.

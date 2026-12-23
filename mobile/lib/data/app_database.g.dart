@@ -581,6 +581,21 @@ class $ProfileRowsTable extends ProfileRows
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _pricedPerPackMeta = const VerificationMeta(
+    'pricedPerPack',
+  );
+  @override
+  late final GeneratedColumn<bool> pricedPerPack = GeneratedColumn<bool>(
+    'priced_per_pack',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("priced_per_pack" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -593,6 +608,7 @@ class $ProfileRowsTable extends ProfileRows
     timezone,
     createdAt,
     onboarded,
+    pricedPerPack,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -672,6 +688,15 @@ class $ProfileRowsTable extends ProfileRows
         onboarded.isAcceptableOrUnknown(data['onboarded']!, _onboardedMeta),
       );
     }
+    if (data.containsKey('priced_per_pack')) {
+      context.handle(
+        _pricedPerPackMeta,
+        pricedPerPack.isAcceptableOrUnknown(
+          data['priced_per_pack']!,
+          _pricedPerPackMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -700,6 +725,11 @@ class $ProfileRowsTable extends ProfileRows
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
             data['${effectivePrefix}cigarettes_per_pack'],
+          )!,
+      pricedPerPack:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}priced_per_pack'],
           )!,
       personality: $ProfileRowsTable.$converterpersonality.fromSql(
         attachedDatabase.typeMapping.read(
@@ -755,6 +785,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
   final Value<String> timezone;
   final Value<DateTime> createdAt;
   final Value<bool> onboarded;
+  final Value<bool> pricedPerPack;
   const ProfileRowsCompanion({
     this.id = const Value.absent(),
     this.currencyCode = const Value.absent(),
@@ -766,6 +797,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     this.timezone = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.onboarded = const Value.absent(),
+    this.pricedPerPack = const Value.absent(),
   });
   ProfileRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -778,6 +810,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     required String timezone,
     required DateTime createdAt,
     this.onboarded = const Value.absent(),
+    this.pricedPerPack = const Value.absent(),
   }) : currencyCode = Value(currencyCode),
        currencySymbol = Value(currencySymbol),
        packPrice = Value(packPrice),
@@ -797,6 +830,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? timezone,
     Expression<DateTime>? createdAt,
     Expression<bool>? onboarded,
+    Expression<bool>? pricedPerPack,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -809,6 +843,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
       if (timezone != null) 'timezone': timezone,
       if (createdAt != null) 'created_at': createdAt,
       if (onboarded != null) 'onboarded': onboarded,
+      if (pricedPerPack != null) 'priced_per_pack': pricedPerPack,
     });
   }
 
@@ -823,6 +858,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     Value<String>? timezone,
     Value<DateTime>? createdAt,
     Value<bool>? onboarded,
+    Value<bool>? pricedPerPack,
   }) {
     return ProfileRowsCompanion(
       id: id ?? this.id,
@@ -835,6 +871,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
       timezone: timezone ?? this.timezone,
       createdAt: createdAt ?? this.createdAt,
       onboarded: onboarded ?? this.onboarded,
+      pricedPerPack: pricedPerPack ?? this.pricedPerPack,
     );
   }
 
@@ -875,6 +912,9 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     if (onboarded.present) {
       map['onboarded'] = Variable<bool>(onboarded.value);
     }
+    if (pricedPerPack.present) {
+      map['priced_per_pack'] = Variable<bool>(pricedPerPack.value);
+    }
     return map;
   }
 
@@ -890,7 +930,8 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
           ..write('roastIntensity: $roastIntensity, ')
           ..write('timezone: $timezone, ')
           ..write('createdAt: $createdAt, ')
-          ..write('onboarded: $onboarded')
+          ..write('onboarded: $onboarded, ')
+          ..write('pricedPerPack: $pricedPerPack')
           ..write(')'))
         .toString();
   }
@@ -911,6 +952,7 @@ class _$UserProfileInsertable implements Insertable<UserProfile> {
       timezone: Value(_object.timezone),
       createdAt: Value(_object.createdAt),
       onboarded: Value(_object.onboarded),
+      pricedPerPack: Value(_object.pricedPerPack),
     ).toColumns(false);
   }
 }
