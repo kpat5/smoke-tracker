@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/constants/currency.dart';
 import 'package:mobile/data/app_database.dart';
+import 'package:mobile/features/home/home_screen.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/models/log_entry.dart';
 import 'package:mobile/state/providers.dart';
 
@@ -29,7 +31,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    Future<void> open(WidgetTester tester) async {
+    Future<void> open(
+      WidgetTester tester, {
+      Widget app = const SmokeTrackerApp(),
+    }) async {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -39,7 +44,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [appDatabaseProvider.overrideWithValue(db)],
-          child: const SmokeTrackerApp(),
+          child: app,
         ),
       );
       await settle(tester);
@@ -83,6 +88,37 @@ void main() {
       expect(spendByCurrency(await db.allLogs()), {'₹': 15, r'$': 0.65});
       final profile = await db.getProfile();
       expect((profile.currencyCode, profile.currencySymbol), ('USD', r'$'));
+    });
+
+    testWidgets('mixed currencies fit a small screen with large text', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        app: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: HomeScreen(),
+        ),
+      );
+      final now = DateTime.now();
+      for (var i = 0; i < 12; i++) {
+        await db.addLog(
+          LogEntry(
+            logId: '$i',
+            userId: 'me',
+            occurredAt: now,
+            loggedAt: now,
+            costSnapshot: 15.25,
+            currencySnapshot: i.isEven ? '₹' : r'A$',
+          ),
+        );
+      }
+      tester.view.physicalSize = const Size(960, 1704);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tap(tester, find.text('I just smoked'));
+      expect(find.text('13'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('cancelling changes nothing', (tester) async {
