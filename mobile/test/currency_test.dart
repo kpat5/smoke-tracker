@@ -51,6 +51,8 @@ void main() {
     }
 
     Future<void> tap(WidgetTester tester, Finder finder) async {
+      // Lay out first, in case the screen was just resized.
+      await tester.pump();
       await tester.ensureVisible(finder);
       await tester.pump();
       await tester.tap(finder);
