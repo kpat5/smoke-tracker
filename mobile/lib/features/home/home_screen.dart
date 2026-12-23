@@ -169,6 +169,9 @@ class _HomeBody extends ConsumerWidget {
             );
             final logoHeight =
                 extraSky < _skyRoom / 2 ? _compactLogoHeight : _logoHeight;
+            // What the two figures share, between the margins and gaps.
+            final figuresWidth =
+                constraints.maxWidth - 2 * (AppSpacing.lg + AppSpacing.md);
             return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -235,28 +238,19 @@ class _HomeBody extends ConsumerWidget {
                                     _Figure(
                                       value: '$count',
                                       label: l10n.statTodayLabel,
+                                      maxWidth: figuresWidth * 0.4,
                                     ),
                                     const SizedBox(width: AppSpacing.md),
                                     Expanded(child: TallyMarks(count: count)),
                                     const SizedBox(width: AppSpacing.md),
-                                    // Shrinks rather than overflow on long
-                                    // amounts and mixed currencies.
-                                    ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        maxWidth: constraints.maxWidth / 2,
+                                    _Figure(
+                                      value: Formatting.spend(
+                                        spend,
+                                        profile.currencySymbol,
                                       ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.topRight,
-                                        child: _Figure(
-                                          value: Formatting.spend(
-                                            spend,
-                                            profile.currencySymbol,
-                                          ),
-                                          label: l10n.statSpentTodayLabel,
-                                          alignEnd: true,
-                                        ),
-                                      ),
+                                      label: l10n.statSpentTodayLabel,
+                                      maxWidth: figuresWidth * 0.6,
+                                      alignEnd: true,
                                     ),
                                   ],
                                 ),
@@ -276,7 +270,8 @@ class _HomeBody extends ConsumerWidget {
                                             profile.currencySymbol,
                                           ),
                                         ),
-                                        onPressed: () => _editPrice(context, ref),
+                                        onPressed:
+                                            () => _editPrice(context, ref),
                                       ),
                                     ),
                                     Flexible(
@@ -334,52 +329,65 @@ Duration _changeDuration(BuildContext context) =>
         : const Duration(milliseconds: 280);
 
 /// A big number that rolls over when it changes, with its label underneath.
+/// It shrinks to [maxWidth] for long amounts, mixed currencies and large text.
 class _Figure extends StatelessWidget {
   const _Figure({
     required this.value,
     required this.label,
+    required this.maxWidth,
     this.alignEnd = false,
   });
 
   final String value;
   final String label;
+  final double maxWidth;
   final bool alignEnd;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment:
-          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        ClipRect(
-          child: AnimatedSwitcher(
-            duration: _changeDuration(context),
-            transitionBuilder:
-                (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0, 0.6),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignEnd ? Alignment.topRight : Alignment.topLeft,
+        child: Column(
+          crossAxisAlignment:
+              alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            ClipRect(
+              child: AnimatedSwitcher(
+                duration: _changeDuration(context),
+                transitionBuilder:
+                    (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0, 0.6),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                child: Text(
+                  value,
+                  key: ValueKey(value),
+                  style: text.headlineLarge?.copyWith(
+                    fontSize: 42,
+                    height: 1.1,
                   ),
                 ),
-            child: Text(
-              value,
-              key: ValueKey(value),
-              style: text.headlineLarge?.copyWith(fontSize: 42, height: 1.1),
+              ),
             ),
-          ),
+            Text(
+              label,
+              style: text.labelSmall?.copyWith(
+                color: AppColors.textPrimary.withValues(alpha: 0.75),
+              ),
+            ),
+          ],
         ),
-        Text(
-          label,
-          style: text.labelSmall?.copyWith(
-            color: AppColors.textPrimary.withValues(alpha: 0.75),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
