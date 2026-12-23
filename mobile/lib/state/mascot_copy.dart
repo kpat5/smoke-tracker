@@ -14,8 +14,9 @@ enum MascotScenario { zeroToday, someToday, manyToday }
 ///
 /// Voice: one short, plain sentence or two, the way a dry friend would text it.
 /// No hype, no stage directions, no explaining the joke. Per the neutral-stance
-/// rule, no line ever judges smoking more or less. [RoastIntensity] sharpens
-/// how the persona teases the user about the app, never about the habit.
+/// rule, no line ever promotes smoking or argues against it: nobody celebrates a
+/// number, pities it, or calls it high or low. [RoastIntensity] sets how hard
+/// the persona goes at the user, up to properly rude, but never at the habit.
 abstract final class MascotCopy {
   const MascotCopy._();
 
@@ -26,7 +27,9 @@ abstract final class MascotCopy {
     required int count,
   }) {
     final lines = _bank[personality]![scenarioFor(count)]![intensity]!;
-    return lines[count % lines.length].replaceAll('{count}', '$count');
+    // A zero would always land on the first line, so those take turns by day.
+    final turn = count == 0 ? DateTime.now().day : count;
+    return lines[turn % lines.length].replaceAll('{count}', '$count');
   }
 
   /// What the persona says during the rest of their scene, in the order it
@@ -44,7 +47,7 @@ abstract final class MascotCopy {
         ],
         Personality.excited => const [
           "Wait. What was this for?",
-          "Never mind. Again!",
+          "Never mind. New idea!",
         ],
         Personality.irritable => const [
           "Ow. Every time.",
@@ -84,50 +87,50 @@ abstract final class MascotCopy {
       MascotScenario.zeroToday: {
         RoastIntensity.mild: [
           "Nothing yet. Same here.",
-          "Quiet one.",
+          "Zero. I was asleep anyway.",
         ],
         RoastIntensity.medium: [
           "Zero. I've been lying here too.",
-          "Nothing to report. My favourite kind of report.",
+          "Zero. You could've asked the bird.",
         ],
         RoastIntensity.savage: [
-          "You opened this to look at a zero.",
-          "Zero. And you still came to check.",
+          "Zero. You opened an app to look at nothing. Busy life.",
+          "Nothing here. Much like your group chat.",
         ],
       },
       MascotScenario.someToday: {
         RoastIntensity.mild: [
           "{count} today. Okay.",
-          "That's {count} today. I was nearly asleep.",
+          "{count} today. I was nearly asleep.",
           "{count} today. Mm.",
         ],
         RoastIntensity.medium: [
-          "{count} today. I'd write it down, but you just did.",
           "{count} today. The bird was more of an event.",
           "You said {count} today. I said mm-hm.",
+          "{count} today. I'd react, but I'm lying down.",
         ],
         RoastIntensity.savage: [
-          "{count} today. You could've just remembered that.",
-          "{count} today. I've had longer talks with the bird.",
-          "You tap, I lie here. {count} times today.",
+          "{count} today. I've met hammocks with more personality.",
+          "{count} today. You're the dullest part of my nap.",
+          "{count} today. I'd remember you, but I'd have to try.",
         ],
       },
       MascotScenario.manyToday: {
         RoastIntensity.mild: [
-          "{count} today. Long day.",
-          "{count} today. Is it still going?",
+          "{count} today. Noted, eyes closed.",
+          "{count} today. I heard you.",
         ],
         RoastIntensity.medium: [
-          "{count} today. I'm tired just watching.",
-          "{count} today. The bird went home hours ago.",
+          "{count} today. The bird left. I think it was you.",
+          "{count} today. You keep tapping. I keep lying here.",
         ],
         RoastIntensity.savage: [
-          "{count} today. That button knows you better than I do.",
-          "{count} today. Your thumb has moved more than I have.",
+          "{count} today. You're why I pretend to be asleep.",
+          "{count} today. Even the bird has somewhere to be.",
         ],
       },
     },
-    // Ember — warm and a bit shy. Talks like a friend, not a poster.
+    // Ember — warm and a bit shy. At savage, says awful things kindly.
     Personality.caring: {
       MascotScenario.zeroToday: {
         RoastIntensity.mild: [
@@ -136,46 +139,47 @@ abstract final class MascotCopy {
         ],
         RoastIntensity.medium: [
           "Nothing yet. I was watering anyway.",
-          "Blank page. I like the quiet.",
+          "Blank page. The flower's been asking about you.",
         ],
         RoastIntensity.savage: [
-          "Nothing yet. So you just came to see me.",
-          "Zero. I'll pretend you're here for the flower.",
+          "Zero. So you came just to talk. Is nobody else in?",
+          "Nothing yet. I told the flower you had friends. It laughed.",
         ],
       },
       MascotScenario.someToday: {
         RoastIntensity.mild: [
-          "That's {count} today. How's the day going?",
           "{count} so far today. Got it.",
+          "{count} today. How's the day going?",
           "{count} today. Is it nice out there?",
         ],
         RoastIntensity.medium: [
-          "{count} today. I saved you a spot by the fence.",
-          "{count} today. You look like you've got a story.",
           "{count} today. The flower says hi.",
+          "{count} today. You never ask about the flower.",
+          "{count} today. You look like you've got a story.",
         ],
         RoastIntensity.savage: [
-          "{count} today. You tell me before you tell your friends.",
-          "{count} today. That button gets more attention than my flower.",
-          "{count} today, and you never ask how I am.",
+          "{count} today. I say this with love: the flower's better company.",
+          "{count} today. I defend you to the others. It's exhausting.",
+          "{count} today. You'd be my favourite if the plant died.",
         ],
       },
       MascotScenario.manyToday: {
         RoastIntensity.mild: [
-          "{count} today. Full day, huh.",
-          "{count} today. Come sit down a minute.",
+          "{count} today. All written down.",
+          "{count} today. I'm keeping up, promise.",
         ],
         RoastIntensity.medium: [
           "{count} today. I've refilled this can twice since.",
-          "{count} today. Tell me about it, or don't.",
+          "{count} today. The flower knows your footsteps now.",
         ],
         RoastIntensity.savage: [
-          "{count} today. We talk more than most couples.",
-          "{count} today. The flower's starting to recognise you.",
+          "{count} today. It's not me, love. It's you.",
+          "{count} today. I've run out of nice things to say about you.",
         ],
       },
     },
-    // Blaze — quick, warm, always losing the thread. No shouting.
+    // Blaze — quick, warm, always losing the thread. No shouting, and never
+    // celebrates a number.
     Personality.excited: {
       MascotScenario.zeroToday: {
         RoastIntensity.mild: [
@@ -187,39 +191,39 @@ abstract final class MascotCopy {
           "Blank. I had a thing to say about that.",
         ],
         RoastIntensity.savage: [
-          "Zero. I did a star jump for this.",
-          "Nothing. You unlocked your phone for nothing.",
+          "Zero. I forget everything, and you're the forgettable one.",
+          "Nothing. You unlocked your phone for this. Bold.",
         ],
       },
       MascotScenario.someToday: {
         RoastIntensity.mild: [
-          "{count} today! Wait, what was I saying?",
-          "That's {count} today. I threw confetti, it's fine.",
+          "{count} today. Wait, what was I saying?",
+          "{count} today. Or was that my shoe size?",
           "{count} today. Hang on, lost it.",
         ],
         RoastIntensity.medium: [
           "{count} today. I had a speech. It's gone.",
-          "{count} today. Someone's sweeping this up, and it isn't me.",
           "{count} today. No idea why I'm running.",
+          "{count} today. I knew your name a second ago.",
         ],
         RoastIntensity.savage: [
-          "{count} today. You tap, I sprint. Seems unfair.",
-          "{count} today. I've forgotten more than you've logged.",
-          "{count} today. My attention span is shorter than your break.",
+          "{count} today. I've forgotten you twice since you opened this.",
+          "{count} today. I lost my train of thought. You never had one.",
+          "{count} today. I had a roast ready, then I got bored of you.",
         ],
       },
       MascotScenario.manyToday: {
         RoastIntensity.mild: [
-          "{count} today. I'd lost count. Luckily you hadn't.",
-          "{count} today. That's a lot of laps for me.",
+          "{count} today. I'd lost count. You hadn't.",
+          "{count} today. Did I already say that?",
         ],
         RoastIntensity.medium: [
-          "{count} today. We're out of confetti.",
           "{count} today. I need to sit down and I don't know how.",
+          "{count} today. I had a joke here. Have you seen it?",
         ],
         RoastIntensity.savage: [
-          "{count} today. I'm the one running and you're the one on a break.",
-          "{count} today. The confetti guy wants a word with you.",
+          "{count} today. That button gets more commitment than your exes did.",
+          "{count} today. I'll forget you by lunch. Can't wait.",
         ],
       },
     },
@@ -236,8 +240,8 @@ abstract final class MascotCopy {
           "Nothing here. Mind the can.",
         ],
         RoastIntensity.savage: [
-          "It's zero. You can read.",
-          "Zero. Go bother the others.",
+          "It's zero. Reading isn't your thing, is it?",
+          "Zero. Go bother someone who likes you. Take your time.",
         ],
       },
       MascotScenario.someToday: {
@@ -252,9 +256,9 @@ abstract final class MascotCopy {
           "{count} today. Don't make it a conversation.",
         ],
         RoastIntensity.savage: [
-          "{count} today. Five of us, and you picked me.",
-          "{count} today. Ask the can if it cares.",
-          "{count} today. I liked you better before you tapped.",
+          "{count} today. The can has more charm, and I kick it.",
+          "{count} today. Five of us, and you picked me. Terrible taste.",
+          "{count} today. I've kicked things I respect more than you.",
         ],
       },
       MascotScenario.manyToday: {
@@ -267,12 +271,12 @@ abstract final class MascotCopy {
           "{count} today. The can and I need some space.",
         ],
         RoastIntensity.savage: [
-          "{count} today. I've been hit in the head less often.",
-          "{count} today. Get your own wall.",
+          "{count} today. I'd rather take the can to the head.",
+          "{count} today. Get your own wall. And your own friends.",
         ],
       },
     },
-    // Winston — courteous and dry. The joke is in what goes unsaid.
+    // Winston — courteous and dry. The politer it sounds, the worse it is.
     Personality.gentleman: {
       MascotScenario.zeroToday: {
         RoastIntensity.mild: [
@@ -284,8 +288,8 @@ abstract final class MascotCopy {
           "Nothing yet. I took the long way round.",
         ],
         RoastIntensity.savage: [
-          "Nil. And yet here you are, admiring it.",
-          "Nothing. You do like to be early.",
+          "Nil. A blank page. I see the resemblance.",
+          "Nothing. How like your conversation.",
         ],
       },
       MascotScenario.someToday: {
@@ -296,27 +300,27 @@ abstract final class MascotCopy {
         ],
         RoastIntensity.medium: [
           "{count} today. My tailor keeps worse records.",
-          "{count} today. I tipped my hat each time.",
+          "{count} today. I adjusted the monocle. Still {count}.",
           "{count} today. The lamp post sends its regards.",
         ],
         RoastIntensity.savage: [
-          "{count} today. You tap like someone hailing a cab.",
-          "{count} today. I've had shorter engagements.",
-          "{count} today. I'd applaud, but I'm holding a cane.",
+          "{count} today. I've met lamp posts with better conversation.",
+          "{count} today. I'd insult you properly, but I doubt you'd follow.",
+          "{count} today. The monocle improves everything but you.",
         ],
       },
       MascotScenario.manyToday: {
         RoastIntensity.mild: [
           "{count} today. I've started a second page.",
-          "{count} today. The ledger is filling up.",
+          "{count} today. The ledger remains impeccable.",
         ],
         RoastIntensity.medium: [
-          "{count} today. The hat has been off more than on.",
           "{count} today. I may need a smaller pen.",
+          "{count} today. The ink and I are on first-name terms.",
         ],
         RoastIntensity.savage: [
-          "{count} today. My accountant asked after you.",
-          "{count} today. I've known dukes with less paperwork.",
+          "{count} today. I've sat through shorter operas, and liked them more.",
+          "{count} today. I was raised not to say what I think of you.",
         ],
       },
     },

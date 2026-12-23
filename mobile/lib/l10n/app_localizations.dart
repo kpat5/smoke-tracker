@@ -135,6 +135,12 @@ abstract class AppLocalizations {
   /// **'SPENT TODAY'**
   String get statSpentTodayLabel;
 
+  /// No description provided for @healthWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking is injurious to health.'**
+  String get healthWarning;
+
   /// No description provided for @ctaJustSmoked.
   ///
   /// In en, this message translates to:

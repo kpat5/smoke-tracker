@@ -14,6 +14,7 @@ import '../../models/user_profile.dart';
 import '../../state/log_controller.dart';
 import '../../state/mascot_copy.dart';
 import '../../state/user_controller.dart';
+import '../../widgets/drag_logo.dart';
 import '../../widgets/edit_number_dialog.dart';
 import '../../widgets/trigger_picker.dart';
 import '../quick_log/log_editor_sheet.dart';
@@ -67,8 +68,13 @@ class _HomeBody extends ConsumerWidget {
   /// Screen height that Home fills with no room to spare.
   static const double _compactHeight = 600;
 
-  /// Clear sky kept above the stage for speech bubbles.
-  static const double _speechRoom = 56;
+  /// Sky kept above the stage for the logo and speech bubbles.
+  static const double _skyRoom = 92;
+
+  static const double _logoHeight = 76;
+
+  /// Where there's no extra sky, so speech bubbles stay clear of it.
+  static const double _compactLogoHeight = 56;
 
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -136,7 +142,6 @@ class _HomeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final act = PersonaAct.of(profile.personality);
     final priceOverride = ref.watch(quickLogPriceOverrideProvider);
     final price = priceOverride ?? profile.costPerCigarette;
@@ -158,6 +163,8 @@ class _HomeBody extends ConsumerWidget {
               0.0,
               (constraints.maxHeight - _compactHeight) / 2,
             );
+            final logoHeight =
+                extraSky < _skyRoom / 2 ? _compactLogoHeight : _logoHeight;
             return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -165,7 +172,7 @@ class _HomeBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Sky: the persona, what they say, and their smoke.
+                      // Sky: the persona, and what they say.
                       Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -184,21 +191,19 @@ class _HomeBody extends ConsumerWidget {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.lg,
-                              AppSpacing.md,
-                              AppSpacing.lg,
-                              0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  l10n.appTitle,
-                                  style: theme.textTheme.titleMedium,
-                                ),
+                                DragLogo(height: logoHeight),
                                 SizedBox(
-                                  height: _speechRoom + extraSky + stageHeight,
+                                  height:
+                                      _skyRoom -
+                                      logoHeight +
+                                      extraSky +
+                                      stageHeight,
                                 ),
                               ],
                             ),

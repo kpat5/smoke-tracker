@@ -1,17 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import 'ink_pen.dart';
-
-/// Whether the cast may be shown smoking. Off on Apple devices: App Store
-/// guideline 1.4.3 bans apps that encourage tobacco use, and a smoking
-/// character risks being read that way.
-bool get castSmokes =>
-    defaultTargetPlatform != TargetPlatform.iOS &&
-    defaultTargetPlatform != TargetPlatform.macOS;
 
 enum Mouth { flat, smile, grin, frown, gritted, oh }
 
@@ -180,34 +172,6 @@ class StickFigure {
         fill: Color.lerp(AppColors.card, flushColor, face.flush),
       );
       _drawFace(pen, face);
-    });
-  }
-
-  /// A lit cigarette in the corner of the mouth, tilted up by [angle].
-  /// [length] beyond the usual adds a holder. Draws nothing unless
-  /// [castSmokes].
-  void drawCigarette(
-    InkPen pen, {
-    Offset look = Offset.zero,
-    double angle = 0.12,
-    double length = 20,
-  }) {
-    if (!castSmokes) return;
-    onHead(pen, () {
-      pen.canvas.translate(pose.facing * 10 + look.dx, 10 + look.dy);
-      pen.canvas.scale(pose.facing, 1);
-      pen.canvas.rotate(-angle);
-      void segment(double from, double to, double width, Color color) =>
-          pen.stroke(
-            [Offset(from, 0), Offset(to, 0)],
-            width: width,
-            color: color,
-            wobble: 0.15,
-          );
-      segment(0, length, 6.6, InkPen.ink);
-      if (length > 20) segment(0, length - 14, 2.4, AppColors.card);
-      segment(length - 14, length - 1, 3.4, AppColors.card);
-      segment(length - 1, length, 3.4, AppColors.accent);
     });
   }
 

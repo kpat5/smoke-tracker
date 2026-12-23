@@ -11,7 +11,7 @@ Warm cream background, rounded white cards, mild-orange accent color for the pri
 
 ## 2. Mascot Art Direction
 
-**Current direction:** each personality is a hand-inked stick figure with its own costume, colour and looping scene, played across the full width of Home. Ash is slung in a hammock, Ember waters a wilting flower, Blaze sprints through a confetti storm, Cinder loses a fight with a tin can, and Winston flips a top hat. The loops run 16 to 20 seconds and end where they begin. Every persona smokes, except on Apple devices, where cigarettes and smoke are hidden because of App Store guideline 1.4.3 (`castSmokes`). The scenes live in `mobile/lib/features/home/widgets/persona_acts.dart`. The original brief is kept below.
+**Current direction:** each personality is a hand-inked stick figure with its own costume, colour and looping scene, played across the full width of Home. Ash is slung in a hammock, Ember waters a wilting flower, Blaze sprints through a confetti storm, Cinder loses a fight with a tin can, and Winston flips a top hat. The loops run 16 to 20 seconds and end where they begin. Nobody smokes, on any platform, to stay within the Google Play and App Store tobacco rules. The scenes live in `mobile/lib/features/home/widgets/persona_acts.dart`. The original brief is kept below.
 
 The mockups currently use a generic emoji-style smiley face as a placeholder. **This needs to be replaced with an actual illustrated character** with its own distinct linework, expressions, and color treatment — not a system emoji — so the mascot reads as a designed character with a personality, not a placeholder smiley. Each of the 4 personalities (below) should get its own expression/pose/color variant of whichever base shape (blob or wisp) is chosen, so switching personality in settings visibly changes the character, not just the copy.
 
@@ -21,7 +21,7 @@ One flexible mascot character with **4 selectable personality skins**, chosen at
 
 **Speech:** personas talk in speech bubbles during their scene. The first line of each loop is about today's count; the rest go with the action, such as Winston greeting a lamp post. Logging a cigarette gets a spoken reply straight away.
 
-**Voice:** one or two short, plain sentences, the way a dry friend would text. No hype, no all-caps, no explaining the joke. Roast intensity teases the user about using the app, never about smoking more or less.
+**Voice:** one or two short, plain sentences, the way a dry friend would text. No hype, no all-caps, no explaining the joke. Roast intensity goes from a gentle nudge to properly rude, always about the user and never about the habit. No line promotes smoking or argues against it.
 
 | Persona | Voice | Example |
 |---|---|---|

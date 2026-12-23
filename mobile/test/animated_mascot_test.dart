@@ -7,15 +7,16 @@ import 'package:mobile/core/constants/personality.dart';
 import 'package:mobile/features/home/widgets/animated_mascot.dart';
 import 'package:mobile/features/home/widgets/persona_acts.dart';
 import 'package:mobile/features/home/widgets/speech_bubble.dart';
-import 'package:mobile/features/home/widgets/stick_figure.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/state/mascot_copy.dart';
 
 void main() {
   Widget wrap(Widget child, {bool disableAnimations = false}) {
     return MediaQuery(
       data: MediaQueryData(disableAnimations: disableAnimations),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
+      child: Localizations(
+        locale: const Locale('en'),
+        delegates: AppLocalizations.localizationsDelegates,
         child: Center(child: child),
       ),
     );
@@ -101,18 +102,21 @@ void main() {
     }
   });
 
-  testWidgets('nobody smokes on Apple devices', (tester) async {
-    await tester.runAsync(() async {
-      for (final personality in Personality.values) {
-        final android = await render(personality, 0.5);
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-        expect(castSmokes, isFalse);
-        final ios = await render(personality, 0.5);
-        debugDefaultTargetPlatformOverride = null;
-        expect(castSmokes, isTrue);
-        expect(listEquals(android, ios), isFalse, reason: '$personality');
-      }
-    });
+  testWidgets('the health warning goes wherever a persona does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        const AnimatedMascot(
+          personality: Personality.excited,
+          count: 0,
+          line: 'Hello.',
+          stageHeight: 290,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Smoking is injurious to health.'), findsOneWidget);
   });
 
   test('a planted foot does not slide', () {

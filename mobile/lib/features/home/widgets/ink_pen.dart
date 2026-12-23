@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -130,6 +131,36 @@ class InkPen {
   /// A ready-made outline, for shapes that have to stay steady under text.
   void shape(Path path, {double width = lineWidth, Color? fill}) =>
       _paint(path, width, ink, fill);
+
+  /// A wisp of smoke along [trail], reaching [halves] either side of each point
+  /// and fading out towards the end, after staying [solid] for that share of it.
+  void ribbon(
+    List<Offset> trail,
+    List<double> halves, {
+    double solid = 0,
+  }) {
+    final left = <Offset>[], right = <Offset>[];
+    for (var i = 0; i < trail.length; i++) {
+      final along =
+          trail[math.min(i + 1, trail.length - 1)] - trail[math.max(i - 1, 0)];
+      final across = Offset(-along.dy, along.dx) / math.max(along.distance, 1);
+      left.add(trail[i] + across * halves[i]);
+      right.add(trail[i] - across * halves[i]);
+    }
+    canvas.drawPath(
+      Path()..addPolygon([...left, ...right.reversed], true),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, trail.first.dy),
+          Offset(0, trail.last.dy),
+          [
+            AppColors.card.withValues(alpha: 0.95),
+            AppColors.card.withValues(alpha: 0),
+          ],
+          [solid, 1],
+        ),
+    );
+  }
 
   void _paint(Path path, double width, Color? color, Color? fill) {
     if (fill != null) canvas.drawPath(path, Paint()..color = fill);

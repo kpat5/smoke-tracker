@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -113,73 +112,6 @@ abstract class PersonaAct {
   /// Returns the middle of the head, which is where speech comes from.
   Offset paint(InkPen pen, double t, double halfWidth, double pop, double talk);
 
-  /// Roughly where the lit end of the cigarette is at [t].
-  Offset emberAt(double t, double halfWidth);
-
-  /// Smoke curling up from the cigarette and off the top of the page, [rise]
-  /// units up. Each point left the ember a moment before the one below it, so
-  /// the trail bends behind a persona who is on the move.
-  void paintSmoke(
-    InkPen pen,
-    double t,
-    double halfWidth,
-    double rise,
-    double pop,
-  ) {
-    if (!castSmokes) return;
-    const age = 5.0, points = 34;
-    for (final (waves, width) in const [(3, 1.0), (5, 0.6)]) {
-      final trail = <Offset>[];
-      final halves = <double>[];
-      void draw() {
-        if (trail.length > 2) _ribbon(pen, trail, halves);
-        trail.clear();
-        halves.clear();
-      }
-
-      for (var i = 0; i < points; i++) {
-        final k = i / (points - 1);
-        final born = (t - age * k) % seconds;
-        final ember = emberAt(born, halfWidth);
-        // Whole waves per loop, so the curl joins up at the seam.
-        final curl = math.sin(2 * math.pi * waves * born * 2 / seconds + waves);
-        final at =
-            ember + Offset(26 * curl * math.sqrt(k) * k + 10 * k, -rise * k);
-        // Leaving by one side and entering by the other starts a new trail.
-        if (trail.isNotEmpty && (at.dx - trail.last.dx).abs() > halfWidth) {
-          draw();
-        }
-        trail.add(at);
-        halves.add((1.2 + 11 * k * (1.3 - k)) * width * (1 + pop));
-      }
-      draw();
-    }
-  }
-
-  void _ribbon(InkPen pen, List<Offset> trail, List<double> halves) {
-    final left = <Offset>[], right = <Offset>[];
-    for (var i = 0; i < trail.length; i++) {
-      final along =
-          trail[math.min(i + 1, trail.length - 1)] - trail[math.max(i - 1, 0)];
-      final across = Offset(-along.dy, along.dx) / math.max(along.distance, 1);
-      left.add(trail[i] + across * halves[i]);
-      right.add(trail[i] - across * halves[i]);
-    }
-    final outline = Path()..addPolygon([...left, ...right.reversed], true);
-    pen.canvas.drawPath(
-      outline,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, trail.first.dy),
-          Offset(0, trail.last.dy),
-          [
-            AppColors.card.withValues(alpha: 0.95),
-            AppColors.card.withValues(alpha: 0),
-          ],
-        ),
-    );
-  }
-
   void _shadow(InkPen pen, double x, double height) => pen.oval(
     Offset(x, 6),
     (34 - height * 0.2).clamp(10.0, 34.0),
@@ -267,10 +199,6 @@ class _AshAct extends PersonaAct {
     final swing = math.sin(2 * math.pi * t / 5);
     return Offset(swing * 9, -58 - swing.abs() * 2);
   }
-
-  @override
-  Offset emberAt(double t, double halfWidth) =>
-      _sag(t) + const Offset(-33, -36);
 
   @override
   Offset paint(
@@ -382,8 +310,6 @@ class _AshAct extends PersonaAct {
       ),
     );
     figure.onHead(pen, () => _beanie(pen));
-    figure.drawCigarette(pen, look: const Offset(-5, 5), angle: 0.7);
-    if (castSmokes) _smokeRings(pen, t, figure.head);
     figure.drawArmL(pen);
     _snores(pen, t, figure.head);
     _burst(pen, figure.head, halfWidth, pop);
@@ -424,22 +350,6 @@ class _AshAct extends PersonaAct {
         ],
         width: 2.4,
         closed: false,
-      );
-    }
-  }
-
-  /// Lazy rings, widening as they climb.
-  void _smokeRings(InkPen pen, double t, Offset head) {
-    for (var i = 0; i < 3; i++) {
-      final k = ((t % 2.5) + i * 2.5) / 7.5;
-      final fade = math.min(k * 8, 1) * (1 - k);
-      pen.oval(
-        head + Offset(-26 - 26 * k, -34 - 130 * k),
-        5 + 15 * k,
-        3 + 7 * k,
-        angle: -0.25,
-        width: 4 - k,
-        color: AppColors.card.withValues(alpha: fade),
       );
     }
   }
@@ -541,13 +451,6 @@ class _EmberAct extends PersonaAct {
   double _pour(double t) => during(t, 6.9, 7.4, 8.6, 9.1);
 
   @override
-  Offset emberAt(double t, double halfWidth) {
-    final walk = _walk(t, halfWidth);
-    final pour = _pour(t);
-    return Offset(walk.x + (33 + 12 * pour) * walk.facing, -121 + 12 * pour);
-  }
-
-  @override
   Offset paint(
     InkPen pen,
     double t,
@@ -606,7 +509,6 @@ class _EmberAct extends PersonaAct {
       ),
     );
     _fringe(pen, figure);
-    figure.drawCigarette(pen, look: look);
     _scarf(pen, figure, facing, t);
     _can(pen, figure.handR, facing, pour);
     figure.drawArmR(pen);
@@ -830,12 +732,6 @@ class _BlazeAct extends PersonaAct {
   }
 
   @override
-  Offset emberAt(double t, double halfWidth) => Offset(
-    _x(t, _offstage(halfWidth)) + 27 + 26 * during(t, 3.9, _dash, 6.9, 7.2),
-    -122 - _jumpHeight * _air(t),
-  );
-
-  @override
   Offset paint(
     InkPen pen,
     double t,
@@ -953,12 +849,6 @@ class _BlazeAct extends PersonaAct {
         width: 5,
         color: AppColors.accentDeep,
       ),
-    );
-    figure.drawCigarette(
-      pen,
-      look: Offset(running ? 0 : -6, -3 * puzzled),
-      // Droops while the thought is missing.
-      angle: 0.2 - 0.6 * puzzled,
     );
     figure.drawArmR(pen);
 
@@ -1094,13 +984,6 @@ class _CinderAct extends PersonaAct {
   double _facing(double t) => key(t, [(6.45, 1), (6.85, -1)]);
 
   @override
-  Offset emberAt(double t, double halfWidth) {
-    final half = t % _half - _standoff;
-    final x = halfWidth * _reach * (2 * _way(half) - 1) + 33 * _facing(half);
-    return Offset(t >= _half ? -x : x, -120);
-  }
-
-  @override
   Offset paint(
     InkPen pen,
     double t,
@@ -1227,11 +1110,6 @@ class _CinderAct extends PersonaAct {
         Offset(0, -15),
       ], fill: InkPen.ink),
     );
-    figure.drawCigarette(
-      pen,
-      look: Offset(0, 1 - 2 * rage),
-      angle: 0.05 + 0.25 * shake,
-    );
     figure.drawArmL(pen);
     figure.drawArmR(pen);
 
@@ -1342,13 +1220,6 @@ class _WinstonAct extends PersonaAct {
   double _bow(double t) => during(t, 7.8, 8.2, 8.5, 8.8);
 
   @override
-  Offset emberAt(double t, double halfWidth) {
-    final walk = _walk(t, halfWidth);
-    final bow = _bow(t);
-    return Offset(walk.x + (41 + 12 * bow) * walk.facing, -122 + 14 * bow);
-  }
-
-  @override
   Offset paint(
     InkPen pen,
     double t,
@@ -1412,8 +1283,6 @@ class _WinstonAct extends PersonaAct {
       ),
     );
     _finery(pen, figure, t);
-    // A cigarette holder, naturally.
-    figure.drawCigarette(pen, length: 31, angle: 0.18);
     _hat(pen, figure, t, lift, pop);
     figure.drawArmR(pen);
     figure.drawArmL(pen);
