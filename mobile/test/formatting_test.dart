@@ -19,6 +19,19 @@ void main() {
     expect(Formatting.spend({'₹': 45, r'$': 1.5}, '€'), r'₹45 + $1.5');
   });
 
+  test('Formatting.day names a day relative to now', () {
+    String day(DateTime d) => Formatting.day(
+      d,
+      todayLabel: 'Today',
+      yesterdayLabel: 'Yesterday',
+      now: DateTime(2026, 1, 1, 0, 30),
+    );
+    expect(day(DateTime(2026, 1, 1)), 'Today');
+    expect(day(DateTime(2025, 12, 31, 23, 59)), 'Yesterday');
+    expect(day(DateTime(2025, 12, 30)), 'Dec 30, 2025');
+    expect(day(DateTime(2026, 3, 2)), 'Mon, Mar 2');
+  });
+
   group('Formatting.entryTimestamp', () {
     final now = DateTime(2026, 7, 20, 18, 0);
 

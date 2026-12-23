@@ -112,6 +112,20 @@ abstract class PersonaAct {
   /// Returns the middle of the head, which is where speech comes from.
   Offset paint(InkPen pen, double t, double halfWidth, double pop, double talk);
 
+  /// Draws just the persona's head, at rest, with its middle at the origin.
+  void paintHead(InkPen pen);
+
+  /// Someone standing straight with their head at the origin.
+  static StickFigure get _upright => StickFigure(
+    const StickPose(
+      hip: Offset(0, StickFigure.torso + StickFigure.headRadius + 1),
+      footL: Offset(-10, 130),
+      footR: Offset(10, 130),
+      handL: Offset(-10, 46),
+      handR: Offset(10, 46),
+    ),
+  );
+
   void _shadow(InkPen pen, double x, double height) => pen.oval(
     Offset(x, 6),
     (34 - height * 0.2).clamp(10.0, 34.0),
@@ -332,6 +346,16 @@ class _AshAct extends PersonaAct {
       leaves: 18.1,
     );
     return figure.head;
+  }
+
+  @override
+  void paintHead(InkPen pen) {
+    final figure = PersonaAct._upright;
+    figure.drawHead(
+      pen,
+      const Face(eyesOpen: 0.42, browRaise: -2.5, look: Offset(-4, 4)),
+    );
+    figure.onHead(pen, () => _beanie(pen));
   }
 
   /// Three Zs that drift up while Ash is out, stopping before Ash talks.
@@ -600,6 +624,23 @@ class _EmberAct extends PersonaAct {
     ], fill: AppColors.accentDeep);
   }
 
+  @override
+  void paintHead(InkPen pen) {
+    final figure = PersonaAct._upright;
+    _hairBun(pen, figure);
+    figure.drawHead(
+      pen,
+      const Face(
+        mouth: Mouth.smile,
+        happyEyes: true,
+        browTilt: -0.5,
+        blush: 1,
+        look: Offset(-3, 2),
+      ),
+    );
+    _fringe(pen, figure);
+  }
+
   void _hairBun(InkPen pen, StickFigure figure) => figure.onHead(
     pen,
     () => pen.oval(
@@ -842,14 +883,7 @@ class _BlazeAct extends PersonaAct {
         ),
       ),
     );
-    figure.onHead(
-      pen,
-      () => pen.stroke(
-        const [Offset(-20, -9), Offset(0, -13), Offset(20, -9)],
-        width: 5,
-        color: AppColors.accentDeep,
-      ),
-    );
+    _headband(pen, figure);
     figure.drawArmR(pen);
 
     if (running && x.abs() < off) {
@@ -885,6 +919,32 @@ class _BlazeAct extends PersonaAct {
     _burst(pen, figure.head, halfWidth, pop);
     return figure.head;
   }
+
+  @override
+  void paintHead(InkPen pen) {
+    final figure = PersonaAct._upright;
+    _hair(pen, figure, 0);
+    figure.drawHead(
+      pen,
+      const Face(
+        mouth: Mouth.grin,
+        eyesOpen: 1.1,
+        browTilt: -0.5,
+        browRaise: 2,
+        look: Offset(-6, 0),
+      ),
+    );
+    _headband(pen, figure);
+  }
+
+  void _headband(InkPen pen, StickFigure figure) => figure.onHead(
+    pen,
+    () => pen.stroke(
+      const [Offset(-20, -9), Offset(0, -13), Offset(20, -9)],
+      width: 5,
+      color: AppColors.accentDeep,
+    ),
+  );
 
   void _hair(InkPen pen, StickFigure figure, double t) =>
       figure.onHead(pen, () {
@@ -1093,23 +1153,7 @@ class _CinderAct extends PersonaAct {
       ),
       flushColor: color,
     );
-    figure.onHead(
-      pen,
-      () => pen.polygon(const [
-        Offset(-20, -8),
-        Offset(-24, -19),
-        Offset(-14, -18),
-        Offset(-13, -29),
-        Offset(-4, -21),
-        Offset(1, -32),
-        Offset(6, -21),
-        Offset(16, -28),
-        Offset(15, -17),
-        Offset(24, -17),
-        Offset(20, -8),
-        Offset(0, -15),
-      ], fill: InkPen.ink),
-    );
+    _spikes(pen, figure);
     figure.drawArmL(pen);
     figure.drawArmR(pen);
 
@@ -1152,6 +1196,42 @@ class _CinderAct extends PersonaAct {
     _burst(pen, figure.head, halfWidth, pop);
     return figure.head;
   }
+
+  @override
+  void paintHead(InkPen pen) {
+    final figure = PersonaAct._upright;
+    figure.drawHead(
+      pen,
+      const Face(
+        mouth: Mouth.frown,
+        eyesOpen: 0.8,
+        browTilt: 1,
+        browRaise: -2.5,
+        look: Offset(-3, 1),
+        flush: 0.45,
+      ),
+      flushColor: color,
+    );
+    _spikes(pen, figure);
+  }
+
+  void _spikes(InkPen pen, StickFigure figure) => figure.onHead(
+    pen,
+    () => pen.polygon(const [
+      Offset(-20, -8),
+      Offset(-24, -19),
+      Offset(-14, -18),
+      Offset(-13, -29),
+      Offset(-4, -21),
+      Offset(1, -32),
+      Offset(6, -21),
+      Offset(16, -28),
+      Offset(15, -17),
+      Offset(24, -17),
+      Offset(20, -8),
+      Offset(0, -15),
+    ], fill: InkPen.ink),
+  );
 
   /// Boot → screen edge → head → floor on the other side.
   Offset _canPosition(double t, double halfWidth, double home) {
@@ -1288,6 +1368,17 @@ class _WinstonAct extends PersonaAct {
     figure.drawArmL(pen);
     _burst(pen, figure.head, halfWidth, pop);
     return figure.head;
+  }
+
+  @override
+  void paintHead(InkPen pen) {
+    final figure = PersonaAct._upright;
+    figure.drawHead(
+      pen,
+      const Face(mouth: Mouth.smile, browRaise: 1.5, browTilt: -0.15),
+    );
+    _finery(pen, figure, 0);
+    _hat(pen, figure, 0, 0, 0);
   }
 
   void _hat(InkPen pen, StickFigure figure, double t, double lift, double pop) {

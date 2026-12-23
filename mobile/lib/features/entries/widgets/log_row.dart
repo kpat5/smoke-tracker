@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/trigger_tag.dart';
 import '../../../core/localization_labels.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatting.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/log_entry.dart';
-import '../../../widgets/app_card.dart';
 
-/// A single entry row: time · trigger · cost. Tapping opens the editor.
+/// A single entry on its day's sheet: trigger, time, note and cost. Tapping
+/// opens the editor.
 class LogRow extends StatelessWidget {
   const LogRow({super.key, required this.entry, this.onTap});
 
@@ -18,38 +17,24 @@ class LogRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
+    final details = [
+      if (entry.triggerTag != TriggerTag.none)
+        entry.triggerTag.label(l10n, entry.customTagLabel),
+      if (entry.note case final note?) note,
+    ].join(' · ');
 
-    return AppCard(
+    return ListTile(
       onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  Formatting.entryTimestamp(
-                    entry.occurredAt,
-                    yesterdayLabel: l10n.relativeYesterday,
-                  ),
-                  style: theme.textTheme.titleMedium,
-                ),
-                if (entry.triggerTag != TriggerTag.none) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    entry.triggerTag.label(l10n, entry.customTagLabel),
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Text(
-            Formatting.cost(entry.costSnapshot, entry.currencySnapshot),
-            style: theme.textTheme.titleMedium,
-          ),
-        ],
+      leading: Icon(entry.triggerTag.icon),
+      title: Text(Formatting.time(entry.occurredAt), style: text.titleMedium),
+      subtitle:
+          details.isEmpty
+              ? null
+              : Text(details, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: Text(
+        Formatting.cost(entry.costSnapshot, entry.currencySnapshot),
+        style: text.titleMedium,
       ),
     );
   }

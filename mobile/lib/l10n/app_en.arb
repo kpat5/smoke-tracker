@@ -16,7 +16,7 @@
   "logEarlier": "Log earlier ›",
   "quickLogPriceLabel": "{price} per cigarette",
   "@quickLogPriceLabel": {
-    "description": "Tappable price shown above the quick-log button, worked out from the pack price in Settings",
+    "description": "Tappable price shown above the quick-log button, the price saved in Settings",
     "placeholders": { "price": { "type": "String" } }
   },
   "quickLogPriceDialogTitle": "Price per cigarette",
@@ -56,6 +56,7 @@
 
   "entriesEmpty": "Nothing logged yet.",
   "editEntryTitle": "Edit entry",
+  "relativeToday": "Today",
   "relativeYesterday": "Yesterday",
 
   "rangeWeek": "Week",
@@ -73,14 +74,15 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
-  "settingsSectionTracking": "Tracking",
-  "settingsSectionMascot": "Mascot",
-  "settingsSectionData": "Data",
+  "settingsSectionTracking": "The maths",
+  "settingsSectionMascot": "Your company",
+  "settingsSectionData": "Your data",
+  "settingsPricePerCigarette": "Per cigarette",
+  "settingsPricePerPack": "Per pack",
   "settingsPackPrice": "Pack price",
   "settingsCurrency": "Currency",
   "settingsCigarettesPerPack": "Cigarettes per pack",
   "settingsCostSnapshotNote": "Past entries keep their original cost. Changes apply to new logs only.",
-  "settingsPersonality": "Personality",
   "settingsRoastIntensity": "Roast intensity",
   "settingsExportCsv": "Export data as CSV",
   "settingsDeleteData": "Delete all data",
@@ -118,7 +120,7 @@
   "onboardingFeatureLog": "Tap “I just smoked”. That's the job.",
   "onboardingFeatureLate": "Forgot one? Log it later. No questions asked.",
   "onboardingFeatureTrigger": "Tag the trigger: coffee, stress, that one friend.",
-  "onboardingFeatureStats": "Stats does the maths. Set your pack price in Settings to keep it honest.",
+  "onboardingFeatureStats": "Stats does the maths. Set your price in Settings to keep it honest.",
   "onboardingFeaturesLine": "I'll explain! It's easy. It's, um.",
   "onboardingNeutralTitle": "No judgement. None.",
   "onboardingNeutralBody": "Drag only tracks. It won't tell you to smoke more, smoke less or quit. It won't clap, either. The number is just a number.",

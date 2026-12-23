@@ -153,7 +153,7 @@ abstract class AppLocalizations {
   /// **'Log earlier ›'**
   String get logEarlier;
 
-  /// Tappable price shown above the quick-log button, worked out from the pack price in Settings
+  /// Tappable price shown above the quick-log button, the price saved in Settings
   ///
   /// In en, this message translates to:
   /// **'{price} per cigarette'**
@@ -321,6 +321,12 @@ abstract class AppLocalizations {
   /// **'Edit entry'**
   String get editEntryTitle;
 
+  /// No description provided for @relativeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get relativeToday;
+
   /// No description provided for @relativeYesterday.
   ///
   /// In en, this message translates to:
@@ -390,20 +396,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionTracking.
   ///
   /// In en, this message translates to:
-  /// **'Tracking'**
+  /// **'The maths'**
   String get settingsSectionTracking;
 
   /// No description provided for @settingsSectionMascot.
   ///
   /// In en, this message translates to:
-  /// **'Mascot'**
+  /// **'Your company'**
   String get settingsSectionMascot;
 
   /// No description provided for @settingsSectionData.
   ///
   /// In en, this message translates to:
-  /// **'Data'**
+  /// **'Your data'**
   String get settingsSectionData;
+
+  /// No description provided for @settingsPricePerCigarette.
+  ///
+  /// In en, this message translates to:
+  /// **'Per cigarette'**
+  String get settingsPricePerCigarette;
+
+  /// No description provided for @settingsPricePerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Per pack'**
+  String get settingsPricePerPack;
 
   /// No description provided for @settingsPackPrice.
   ///
@@ -428,12 +446,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Past entries keep their original cost. Changes apply to new logs only.'**
   String get settingsCostSnapshotNote;
-
-  /// No description provided for @settingsPersonality.
-  ///
-  /// In en, this message translates to:
-  /// **'Personality'**
-  String get settingsPersonality;
 
   /// No description provided for @settingsRoastIntensity.
   ///
@@ -588,7 +600,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureStats.
   ///
   /// In en, this message translates to:
-  /// **'Stats does the maths. Set your pack price in Settings to keep it honest.'**
+  /// **'Stats does the maths. Set your price in Settings to keep it honest.'**
   String get onboardingFeatureStats;
 
   /// No description provided for @onboardingFeaturesLine.

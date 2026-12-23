@@ -94,6 +94,12 @@ class _AnimatedMascotState extends State<AnimatedMascot>
     if (!_reduceMotion && widget.count > oldWidget.count) {
       _reaction.forward(from: 0);
       _reply.forward(from: 0);
+    } else if (!_reduceMotion &&
+        widget.count == oldWidget.count &&
+        widget.personality == oldWidget.personality &&
+        widget.line != oldWidget.line) {
+      // Settings changed how they talk, so let's hear it.
+      _reply.forward(from: 0);
     }
   }
 

@@ -125,6 +125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editEntryTitle => 'Edit entry';
 
   @override
+  String get relativeToday => 'Today';
+
+  @override
   String get relativeYesterday => 'Yesterday';
 
   @override
@@ -160,13 +163,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionTracking => 'Tracking';
+  String get settingsSectionTracking => 'The maths';
 
   @override
-  String get settingsSectionMascot => 'Mascot';
+  String get settingsSectionMascot => 'Your company';
 
   @override
-  String get settingsSectionData => 'Data';
+  String get settingsSectionData => 'Your data';
+
+  @override
+  String get settingsPricePerCigarette => 'Per cigarette';
+
+  @override
+  String get settingsPricePerPack => 'Per pack';
 
   @override
   String get settingsPackPrice => 'Pack price';
@@ -179,9 +188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCostSnapshotNote => 'Past entries keep their original cost. Changes apply to new logs only.';
-
-  @override
-  String get settingsPersonality => 'Personality';
 
   @override
   String get settingsRoastIntensity => 'Roast intensity';
@@ -261,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFeatureTrigger => 'Tag the trigger: coffee, stress, that one friend.';
 
   @override
-  String get onboardingFeatureStats => 'Stats does the maths. Set your pack price in Settings to keep it honest.';
+  String get onboardingFeatureStats => 'Stats does the maths. Set your price in Settings to keep it honest.';
 
   @override
   String get onboardingFeaturesLine => 'I\'ll explain! It\'s easy. It\'s, um.';

@@ -56,4 +56,21 @@ abstract final class Formatting {
     if (DateUtils.isSameDay(occurredAt, yesterday)) return '$yesterdayLabel, $timePart';
     return '${DateFormat.MMMd().format(occurredAt)}, $timePart';
   }
+
+  /// Heading for a day of entries: "Today", "Yesterday", `"Mon, Jul 18"`, or
+  /// `"Jul 18, 2025"` once it's from another year.
+  static String day(
+    DateTime day, {
+    required String todayLabel,
+    required String yesterdayLabel,
+    DateTime? now,
+  }) {
+    final current = now ?? DateTime.now();
+    if (DateUtils.isSameDay(day, current)) return todayLabel;
+    if (DateUtils.isSameDay(day, DateUtils.addDaysToDate(current, -1))) {
+      return yesterdayLabel;
+    }
+    return (day.year == current.year ? DateFormat.MMMEd() : DateFormat.yMMMd())
+        .format(day);
+  }
 }

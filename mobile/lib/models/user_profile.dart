@@ -11,6 +11,7 @@ class UserProfile {
     required this.currencySymbol,
     required this.packPrice,
     required this.cigarettesPerPack,
+    required this.pricedPerPack,
     required this.personality,
     required this.roastIntensity,
     required this.timezone,
@@ -22,6 +23,10 @@ class UserProfile {
   final String currencySymbol;
   final double packPrice;
   final int cigarettesPerPack;
+
+  /// Whether Settings asks for the price of a pack and its size, or just the
+  /// price of one cigarette. Either way the price is kept as [packPrice].
+  final bool pricedPerPack;
   final Personality personality;
   final RoastIntensity roastIntensity;
   final String timezone;
@@ -47,6 +52,7 @@ class UserProfile {
     Currency? currency,
     double? packPrice,
     int? cigarettesPerPack,
+    bool? pricedPerPack,
     Personality? personality,
     RoastIntensity? roastIntensity,
     bool? onboarded,
@@ -55,6 +61,7 @@ class UserProfile {
     currencySymbol: currency?.symbol ?? currencySymbol,
     packPrice: packPrice ?? this.packPrice,
     cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
+    pricedPerPack: pricedPerPack ?? this.pricedPerPack,
     personality: personality ?? this.personality,
     roastIntensity: roastIntensity ?? this.roastIntensity,
     timezone: timezone,
