@@ -27,7 +27,7 @@ void main() {
   test('a week adds up its logs', () {
     final stats = StatsSummary.of(logs, StatsRange.week, now: now);
     expect(stats.totalCount, 21);
-    expect(stats.totalSpend, 21 * 15);
+    expect(stats.totalSpend, {'₹': 21 * 15});
     expect(stats.perDay, [
       for (var day = 14; day <= 20; day++) (DateTime(2026, 7, day), 3),
     ]);

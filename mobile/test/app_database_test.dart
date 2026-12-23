@@ -32,6 +32,14 @@ void main() {
     expect(ids, ['newest', 'older', 'oldest']);
   });
 
+  test('lists logs from the same second newest first', () async {
+    final at = DateTime(2026, 7, 20);
+    for (final id in ['b', 'c', 'a']) {
+      await db.addLog(log(id, at));
+    }
+    expect((await db.allLogs()).map((e) => e.logId), ['a', 'c', 'b']);
+  });
+
   test('a log survives create, edit and delete', () async {
     await db.addLog(log('other', DateTime(2026, 7, 19)));
     Future<LogEntry?> stored() async =>

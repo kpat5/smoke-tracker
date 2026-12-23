@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/user_profile.dart';
 import '../../state/user_controller.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/currency_picker.dart';
 import '../../widgets/edit_number_dialog.dart';
 
 /// Settings tab: tracking config, mascot config, data actions, neutral note.
@@ -58,10 +59,24 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => _editNumber(
                         context,
                         title: l10n.settingsPackPrice,
-                        initial: profile.packPrice.toString(),
+                        initial: Formatting.editable(profile.packPrice),
                         onSubmit: (v) =>
                             _save(ref, profile.copyWith(packPrice: v)),
                       ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      title: Text(l10n.settingsCurrency),
+                      trailing: Text(profile.currency.label),
+                      onTap: () async {
+                        final picked = await showCurrencyPicker(
+                          context,
+                          selected: profile.currency,
+                        );
+                        if (picked != null) {
+                          _save(ref, profile.copyWith(currency: picked));
+                        }
+                      },
                     ),
                     const Divider(),
                     ListTile(

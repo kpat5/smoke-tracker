@@ -30,14 +30,11 @@ class StatsSummary {
         logs.isEmpty ? today : DateUtils.dateOnly(logs.last.occurredAt),
     };
 
-    var count = 0;
-    var spend = 0.0;
+    final inRange =
+        logs.takeWhile((log) => !log.occurredAt.isBefore(from)).toList();
     final days = <DateTime, int>{};
     final triggers = <TriggerTag, int>{};
-    for (final log in logs) {
-      if (log.occurredAt.isBefore(from)) break;
-      count++;
-      spend += log.costSnapshot;
+    for (final log in inRange) {
       days.update(
         DateUtils.dateOnly(log.occurredAt),
         (n) => n + 1,
@@ -48,8 +45,8 @@ class StatsSummary {
 
     return StatsSummary._(
       range: range,
-      totalCount: count,
-      totalSpend: spend,
+      totalCount: inRange.length,
+      totalSpend: spendByCurrency(inRange),
       perDay: [
         for (
           var day = from;
@@ -65,7 +62,9 @@ class StatsSummary {
 
   final StatsRange range;
   final int totalCount;
-  final double totalSpend;
+
+  /// Spend by currency symbol.
+  final Map<String, double> totalSpend;
 
   /// Count for each day in the range, oldest first, quiet days included.
   final List<(DateTime, int)> perDay;

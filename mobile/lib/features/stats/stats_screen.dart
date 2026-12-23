@@ -95,7 +95,7 @@ class _StatsBody extends ConsumerWidget {
             Expanded(
               child: _StatTile(
                 label: l10n.statsRangeSpend,
-                value: Formatting.cost(stats.totalSpend, currency),
+                value: Formatting.spend(stats.totalSpend, currency),
               ),
             ),
           ],

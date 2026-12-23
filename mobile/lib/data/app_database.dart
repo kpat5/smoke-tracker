@@ -49,10 +49,13 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 
-  /// Every log, newest first.
+  /// Every log, newest first. Times are stored to the second, so logs within
+  /// the same one go by when they were added.
   Future<List<LogEntry>> allLogs() =>
-      (select(logEntryRows)
-        ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])).get();
+      (select(logEntryRows)..orderBy([
+        (t) => OrderingTerm.desc(t.occurredAt),
+        (t) => OrderingTerm.desc(t.rowId),
+      ])).get();
 
   Future<void> addLog(LogEntry log) =>
       into(logEntryRows).insert(log.toInsertable());

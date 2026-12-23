@@ -153,16 +153,16 @@ abstract class AppLocalizations {
   /// **'Log earlier ›'**
   String get logEarlier;
 
-  /// Tappable price shown above the quick-log button, defaults to the settings price but can be overridden for just the next log
+  /// Tappable price shown above the quick-log button, worked out from the pack price in Settings
   ///
   /// In en, this message translates to:
   /// **'{price} per cigarette'**
   String quickLogPriceLabel(String price);
 
-  /// Title of the dialog that overrides the price for only the next quick-logged cigarette
+  /// Title of the dialog that changes the price and currency for every log from now on
   ///
   /// In en, this message translates to:
-  /// **'Price for this log'**
+  /// **'Price per cigarette'**
   String get quickLogPriceDialogTitle;
 
   /// Title of the dialog that sets the trigger for only the next quick-logged cigarette
@@ -410,6 +410,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pack price'**
   String get settingsPackPrice;
+
+  /// No description provided for @settingsCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settingsCurrency;
 
   /// No description provided for @settingsCigarettesPerPack.
   ///
