@@ -14,6 +14,7 @@ import '../../models/user_profile.dart';
 import '../../state/log_controller.dart';
 import '../../state/mascot_copy.dart';
 import '../../state/user_controller.dart';
+import '../../widgets/currency_picker.dart';
 import '../../widgets/drag_logo.dart';
 import '../../widgets/edit_number_dialog.dart';
 import '../../widgets/trigger_picker.dart';
@@ -46,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
           return _HomeBody(
             profile: profile,
             count: today.length,
-            spend: today.fold(0, (sum, e) => sum + e.costSnapshot),
+            spend: spendByCurrency(today),
           );
         },
       ),
@@ -63,7 +64,9 @@ class _HomeBody extends ConsumerWidget {
 
   final UserProfile profile;
   final int count;
-  final double spend;
+
+  /// Today's spend by currency symbol.
+  final Map<String, double> spend;
 
   /// Screen height that Home fills with no room to spare.
   static const double _compactHeight = 600;
@@ -79,19 +82,16 @@ class _HomeBody extends ConsumerWidget {
   Future<void> _logNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final priceOverride = ref.read(quickLogPriceOverrideProvider);
     final (trigger, customTagLabel) = ref.read(quickLogTriggerProvider);
     final created = await ref
         .read(logActionsProvider)
         .logCigarette(
           occurredAt: DateTime.now(),
           createdVia: CreatedVia.quick,
-          costOverride: priceOverride,
           trigger: trigger,
           customTagLabel: customTagLabel,
         );
-    // The overrides only ever apply to the log they were set for.
-    ref.read(quickLogPriceOverrideProvider.notifier).state = null;
+    // The trigger only ever applies to the log it was set for.
     ref.read(quickLogTriggerProvider.notifier).state = (TriggerTag.none, null);
     messenger
       ..hideCurrentSnackBar()
@@ -107,19 +107,25 @@ class _HomeBody extends ConsumerWidget {
       );
   }
 
-  Future<void> _editPrice(
-    BuildContext context,
-    WidgetRef ref,
-    double current,
-  ) async {
+  /// Changes the saved price, so it holds for every log from now on.
+  Future<void> _editPrice(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    var currency = profile.currency;
     final parsed = await showEditNumberDialog(
       context,
       title: l10n.quickLogPriceDialogTitle,
-      initial: current.toString(),
+      initial: Formatting.editable(profile.costPerCigarette),
+      leading: CurrencyButton(
+        initial: currency,
+        onChanged: (c) => currency = c,
+      ),
     );
     if (parsed != null) {
-      ref.read(quickLogPriceOverrideProvider.notifier).state = parsed;
+      await ref
+          .read(userProfileProvider.notifier)
+          .save(
+            profile.withCostPerCigarette(parsed).copyWith(currency: currency),
+          );
     }
   }
 
@@ -143,8 +149,6 @@ class _HomeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final act = PersonaAct.of(profile.personality);
-    final priceOverride = ref.watch(quickLogPriceOverrideProvider);
-    final price = priceOverride ?? profile.costPerCigarette;
     final (triggerTag, triggerCustomLabel) = ref.watch(quickLogTriggerProvider);
     final triggerLabel =
         triggerTag == TriggerTag.none
@@ -235,13 +239,24 @@ class _HomeBody extends ConsumerWidget {
                                     const SizedBox(width: AppSpacing.md),
                                     Expanded(child: TallyMarks(count: count)),
                                     const SizedBox(width: AppSpacing.md),
-                                    _Figure(
-                                      value: Formatting.cost(
-                                        spend,
-                                        profile.currencySymbol,
+                                    // Shrinks rather than overflow on long
+                                    // amounts and mixed currencies.
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: constraints.maxWidth / 2,
                                       ),
-                                      label: l10n.statSpentTodayLabel,
-                                      alignEnd: true,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.topRight,
+                                        child: _Figure(
+                                          value: Formatting.spend(
+                                            spend,
+                                            profile.currencySymbol,
+                                          ),
+                                          label: l10n.statSpentTodayLabel,
+                                          alignEnd: true,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -257,13 +272,11 @@ class _HomeBody extends ConsumerWidget {
                                         icon: Icons.edit_outlined,
                                         label: l10n.quickLogPriceLabel(
                                           Formatting.cost(
-                                            price,
+                                            profile.costPerCigarette,
                                             profile.currencySymbol,
                                           ),
                                         ),
-                                        onPressed:
-                                            () =>
-                                                _editPrice(context, ref, price),
+                                        onPressed: () => _editPrice(context, ref),
                                       ),
                                     ),
                                     Flexible(

@@ -8,9 +8,9 @@ class UserController extends AsyncNotifier<UserProfile> {
   @override
   Future<UserProfile> build() => ref.watch(appDatabaseProvider).getProfile();
 
-  /// Persists [profile] and reflects it in state.
+  /// Persists [profile] and reflects it in state. There is no loading state in
+  /// between, which would restart Home's scene.
   Future<void> save(UserProfile profile) async {
-    state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       await ref.read(appDatabaseProvider).saveProfile(profile);
       return profile;

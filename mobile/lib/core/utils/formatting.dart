@@ -19,6 +19,16 @@ abstract final class Formatting {
     return '$currencySymbol$formatted';
   }
 
+  /// Formats a total per currency symbol, e.g. `"₹45"` or `"₹45 + $1.5"`.
+  /// Nothing spent is zero in [currencySymbol].
+  static String spend(Map<String, double> byCurrency, String currencySymbol) =>
+      byCurrency.isEmpty
+          ? cost(0, currencySymbol)
+          : byCurrency.entries.map((e) => cost(e.value, e.key)).join(' + ');
+
+  /// A number as the user would type it, e.g. `"15"` or `"0.625"`.
+  static String editable(double value) => NumberFormat('0.####').format(value);
+
   /// Time of day only, e.g. `"4:33 PM"`.
   static String time(DateTime dateTime) => DateFormat.jm().format(dateTime);
 

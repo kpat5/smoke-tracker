@@ -16,12 +16,12 @@
   "logEarlier": "Log earlier ›",
   "quickLogPriceLabel": "{price} per cigarette",
   "@quickLogPriceLabel": {
-    "description": "Tappable price shown above the quick-log button, defaults to the settings price but can be overridden for just the next log",
+    "description": "Tappable price shown above the quick-log button, worked out from the pack price in Settings",
     "placeholders": { "price": { "type": "String" } }
   },
-  "quickLogPriceDialogTitle": "Price for this log",
+  "quickLogPriceDialogTitle": "Price per cigarette",
   "@quickLogPriceDialogTitle": {
-    "description": "Title of the dialog that overrides the price for only the next quick-logged cigarette"
+    "description": "Title of the dialog that changes the price and currency for every log from now on"
   },
   "quickLogTriggerDialogTitle": "Trigger for this log",
   "@quickLogTriggerDialogTitle": {
@@ -77,6 +77,7 @@
   "settingsSectionMascot": "Mascot",
   "settingsSectionData": "Data",
   "settingsPackPrice": "Pack price",
+  "settingsCurrency": "Currency",
   "settingsCigarettesPerPack": "Cigarettes per pack",
   "settingsCostSnapshotNote": "Past entries keep their original cost. Changes apply to new logs only.",
   "settingsPersonality": "Personality",

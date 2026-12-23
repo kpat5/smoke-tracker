@@ -30,7 +30,7 @@ class LogEntry {
   /// Price-per-cigarette at the moment of logging (never recomputed later).
   final double costSnapshot;
 
-  /// Currency symbol captured alongside [costSnapshot].
+  /// Currency symbol captured alongside [costSnapshot]; see `Currency`.
   final String currencySnapshot;
 
   final TriggerTag triggerTag;
@@ -59,4 +59,18 @@ class LogEntry {
     note: note,
     createdVia: createdVia,
   );
+}
+
+/// What [logs] cost, by currency symbol. Amounts in different currencies are
+/// never added together.
+Map<String, double> spendByCurrency(Iterable<LogEntry> logs) {
+  final spend = <String, double>{};
+  for (final log in logs) {
+    spend.update(
+      log.currencySnapshot,
+      (sum) => sum + log.costSnapshot,
+      ifAbsent: () => log.costSnapshot,
+    );
+  }
+  return spend;
 }

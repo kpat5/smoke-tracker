@@ -44,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickLogPriceDialogTitle => 'Price for this log';
+  String get quickLogPriceDialogTitle => 'Price per cigarette';
 
   @override
   String get quickLogTriggerDialogTitle => 'Trigger for this log';
@@ -170,6 +170,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPackPrice => 'Pack price';
+
+  @override
+  String get settingsCurrency => 'Currency';
 
   @override
   String get settingsCigarettesPerPack => 'Cigarettes per pack';

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../core/constants/currency.dart';
 import '../core/constants/personality.dart';
 import '../core/constants/roast_intensity.dart';
 
@@ -31,16 +34,25 @@ class UserProfile {
   double get costPerCigarette =>
       cigarettesPerPack == 0 ? 0 : packPrice / cigarettesPerPack;
 
+  Currency get currency => Currency.fromCode(currencyCode);
+
+  /// A copy where one cigarette costs [price], with the pack price to match.
+  UserProfile withCostPerCigarette(double price) {
+    final perPack = math.max(1, cigarettesPerPack);
+    return copyWith(packPrice: price * perPack, cigarettesPerPack: perPack);
+  }
+
   /// A copy with any of the settings the user can change replaced.
   UserProfile copyWith({
+    Currency? currency,
     double? packPrice,
     int? cigarettesPerPack,
     Personality? personality,
     RoastIntensity? roastIntensity,
     bool? onboarded,
   }) => UserProfile(
-    currencyCode: currencyCode,
-    currencySymbol: currencySymbol,
+    currencyCode: currency?.code ?? currencyCode,
+    currencySymbol: currency?.symbol ?? currencySymbol,
     packPrice: packPrice ?? this.packPrice,
     cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
     personality: personality ?? this.personality,

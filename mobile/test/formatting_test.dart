@@ -14,6 +14,11 @@ void main() {
     });
   });
 
+  test('Formatting.spend keeps currencies apart', () {
+    expect(Formatting.spend({}, '€'), '€0');
+    expect(Formatting.spend({'₹': 45, r'$': 1.5}, '€'), r'₹45 + $1.5');
+  });
+
   group('Formatting.entryTimestamp', () {
     final now = DateTime(2026, 7, 20, 18, 0);
 
