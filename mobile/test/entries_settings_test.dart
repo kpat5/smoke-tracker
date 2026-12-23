@@ -69,8 +69,8 @@ void main() {
     await open(tester, 'Entries');
 
     expect(find.text('Coffee · Long call'), findsOneWidget);
-    // Entries logged at the same moment can come back in either order.
-    expect(find.textContaining(' + '), findsOneWidget);
+    // Logged at the same moment, so the one added last comes first.
+    expect(find.text(r'$15 + ₹15'), findsOneWidget);
     expect(find.text('Yesterday'), findsOneWidget);
     expect(
       tester.widgetList<TallyMarks>(find.byType(TallyMarks)).map((t) => t.count),
