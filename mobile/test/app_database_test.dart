@@ -88,4 +88,37 @@ void main() {
     expect(saved.personality, Personality.gentleman);
     expect(saved.createdAt, profile.createdAt);
   });
+
+  test('upgrading from version 1 keeps the logs and the profile', () async {
+    final old = AppDatabase(
+      executor: NativeDatabase.memory(
+        setup: (raw) => raw.execute('''
+          CREATE TABLE log_entry_rows (log_id TEXT NOT NULL PRIMARY KEY,
+            user_id TEXT NOT NULL, occurred_at INTEGER NOT NULL,
+            logged_at INTEGER NOT NULL, cost_snapshot REAL NOT NULL,
+            currency_snapshot TEXT NOT NULL,
+            trigger_tag TEXT NOT NULL DEFAULT 'none', custom_tag_label TEXT,
+            note TEXT, created_via TEXT NOT NULL DEFAULT 'quick');
+          CREATE TABLE profile_rows (
+            id INTEGER NOT NULL DEFAULT 0 CHECK (id = 0) PRIMARY KEY,
+            currency_code TEXT NOT NULL, currency_symbol TEXT NOT NULL,
+            pack_price REAL NOT NULL, cigarettes_per_pack INTEGER NOT NULL,
+            personality TEXT NOT NULL, roast_intensity TEXT NOT NULL,
+            timezone TEXT NOT NULL, created_at INTEGER NOT NULL);
+          INSERT INTO log_entry_rows
+            (log_id, user_id, occurred_at, logged_at, cost_snapshot,
+             currency_snapshot) VALUES ('kept', 'me', 1, 1, 17, '₹');
+          INSERT INTO profile_rows VALUES (0, 'INR', '₹', 340, 20, 'caring',
+            'mild', 'Asia/Kolkata', 1);
+          PRAGMA user_version = 1;
+        '''),
+      ),
+    );
+    addTearDown(old.close);
+    expect((await old.allLogs()).single.logId, 'kept');
+    final profile = await old.getProfile();
+    expect(profile.packPrice, 340);
+    expect(profile.personality, Personality.caring);
+    expect(profile.onboarded, isFalse);
+  });
 }

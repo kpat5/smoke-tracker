@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'smoke_tracker'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +34,7 @@ class AppDatabase extends _$AppDatabase {
         roastIntensity: RoastIntensity.medium,
         timezone: 'Asia/Kolkata',
         createdAt: DateTime.now(),
+        onboarded: false,
       );
       await into(profileRows).insert(
         // SQLite numbers rows from 1, and the table only accepts row 0.
@@ -42,6 +43,9 @@ class AppDatabase extends _$AppDatabase {
           'id': const Constant(0),
         }),
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(profileRows, profileRows.onboarded);
     },
   );
 

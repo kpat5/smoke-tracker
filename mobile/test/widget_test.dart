@@ -11,6 +11,7 @@ void main() {
   ) async {
     final db = AppDatabase(executor: NativeDatabase.memory());
     addTearDown(db.close);
+    await db.saveProfile((await db.getProfile()).copyWith(onboarded: true));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
