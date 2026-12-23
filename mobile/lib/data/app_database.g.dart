@@ -566,6 +566,21 @@ class $ProfileRowsTable extends ProfileRows
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _onboardedMeta = const VerificationMeta(
+    'onboarded',
+  );
+  @override
+  late final GeneratedColumn<bool> onboarded = GeneratedColumn<bool>(
+    'onboarded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("onboarded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -577,6 +592,7 @@ class $ProfileRowsTable extends ProfileRows
     roastIntensity,
     timezone,
     createdAt,
+    onboarded,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -650,6 +666,12 @@ class $ProfileRowsTable extends ProfileRows
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('onboarded')) {
+      context.handle(
+        _onboardedMeta,
+        onboarded.isAcceptableOrUnknown(data['onboarded']!, _onboardedMeta),
+      );
+    }
     return context;
   }
 
@@ -701,6 +723,11 @@ class $ProfileRowsTable extends ProfileRows
             DriftSqlType.dateTime,
             data['${effectivePrefix}created_at'],
           )!,
+      onboarded:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}onboarded'],
+          )!,
     );
   }
 
@@ -727,6 +754,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
   final Value<RoastIntensity> roastIntensity;
   final Value<String> timezone;
   final Value<DateTime> createdAt;
+  final Value<bool> onboarded;
   const ProfileRowsCompanion({
     this.id = const Value.absent(),
     this.currencyCode = const Value.absent(),
@@ -737,6 +765,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     this.roastIntensity = const Value.absent(),
     this.timezone = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.onboarded = const Value.absent(),
   });
   ProfileRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -748,6 +777,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     required RoastIntensity roastIntensity,
     required String timezone,
     required DateTime createdAt,
+    this.onboarded = const Value.absent(),
   }) : currencyCode = Value(currencyCode),
        currencySymbol = Value(currencySymbol),
        packPrice = Value(packPrice),
@@ -766,6 +796,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? roastIntensity,
     Expression<String>? timezone,
     Expression<DateTime>? createdAt,
+    Expression<bool>? onboarded,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -777,6 +808,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
       if (roastIntensity != null) 'roast_intensity': roastIntensity,
       if (timezone != null) 'timezone': timezone,
       if (createdAt != null) 'created_at': createdAt,
+      if (onboarded != null) 'onboarded': onboarded,
     });
   }
 
@@ -790,6 +822,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     Value<RoastIntensity>? roastIntensity,
     Value<String>? timezone,
     Value<DateTime>? createdAt,
+    Value<bool>? onboarded,
   }) {
     return ProfileRowsCompanion(
       id: id ?? this.id,
@@ -801,6 +834,7 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
       roastIntensity: roastIntensity ?? this.roastIntensity,
       timezone: timezone ?? this.timezone,
       createdAt: createdAt ?? this.createdAt,
+      onboarded: onboarded ?? this.onboarded,
     );
   }
 
@@ -838,6 +872,9 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (onboarded.present) {
+      map['onboarded'] = Variable<bool>(onboarded.value);
+    }
     return map;
   }
 
@@ -852,7 +889,8 @@ class ProfileRowsCompanion extends UpdateCompanion<UserProfile> {
           ..write('personality: $personality, ')
           ..write('roastIntensity: $roastIntensity, ')
           ..write('timezone: $timezone, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('onboarded: $onboarded')
           ..write(')'))
         .toString();
   }
@@ -872,6 +910,7 @@ class _$UserProfileInsertable implements Insertable<UserProfile> {
       roastIntensity: Value(_object.roastIntensity),
       timezone: Value(_object.timezone),
       createdAt: Value(_object.createdAt),
+      onboarded: Value(_object.onboarded),
     ).toColumns(false);
   }
 }

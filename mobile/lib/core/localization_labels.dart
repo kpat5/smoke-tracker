@@ -28,6 +28,14 @@ extension PersonalityLabel on Personality {
     Personality.irritable => l10n.personalityIrritable,
     Personality.gentleman => l10n.personalityGentleman,
   };
+
+  String bio(AppLocalizations l10n) => switch (this) {
+    Personality.nonchalant => l10n.bioNonchalant,
+    Personality.caring => l10n.bioCaring,
+    Personality.excited => l10n.bioExcited,
+    Personality.irritable => l10n.bioIrritable,
+    Personality.gentleman => l10n.bioGentleman,
+  };
 }
 
 extension RoastIntensityLabel on RoastIntensity {

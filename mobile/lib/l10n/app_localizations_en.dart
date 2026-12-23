@@ -208,6 +208,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalityGentleman => 'Winston';
 
   @override
+  String get bioNonchalant => 'Barely awake. Says the minimum.';
+
+  @override
+  String get bioCaring => 'Warm, a bit shy. Has a flower to water.';
+
+  @override
+  String get bioExcited => 'All energy. Forgets what it was for.';
+
+  @override
+  String get bioIrritable => 'Short fuse. Has a history with a can.';
+
+  @override
+  String get bioGentleman => 'Impeccable manners. Greets lamp posts.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String onboardingStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'You smoke. Drag counts.';
+
+  @override
+  String get onboardingWelcomeBody => 'Drag is a smoke tracker. It remembers how many, when and what it cost, so you don\'t have to.';
+
+  @override
+  String get onboardingWelcomeLine => 'Good evening. I shall be brief.';
+
+  @override
+  String get onboardingFeaturesTitle => 'It\'s mostly one button';
+
+  @override
+  String get onboardingFeatureLog => 'Tap “I just smoked”. That\'s the job.';
+
+  @override
+  String get onboardingFeatureLate => 'Forgot one? Log it later. No questions asked.';
+
+  @override
+  String get onboardingFeatureTrigger => 'Tag the trigger: coffee, stress, that one friend.';
+
+  @override
+  String get onboardingFeatureStats => 'Stats does the maths. Set your pack price in Settings to keep it honest.';
+
+  @override
+  String get onboardingFeaturesLine => 'I\'ll explain! It\'s easy. It\'s, um.';
+
+  @override
+  String get onboardingNeutralTitle => 'No judgement. None.';
+
+  @override
+  String get onboardingNeutralBody => 'Drag only tracks. It won\'t tell you to smoke more, smoke less or quit. It won\'t clap, either. The number is just a number.';
+
+  @override
+  String get onboardingNeutralLine => 'Not my business. Never was.';
+
+  @override
+  String get onboardingPersonaTitle => 'Pick your company';
+
+  @override
+  String get onboardingPersonaBody => 'Five stick figures live in here. Your pick gets the Home screen and says something about every log. They tease you, never the habit. Swap any time in Settings.';
+
+  @override
+  String onboardingPersonaCta(String name) {
+    return 'Go with $name';
+  }
+
+  @override
   String get roastMild => 'Mild';
 
   @override

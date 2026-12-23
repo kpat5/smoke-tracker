@@ -59,6 +59,7 @@ class ProfileRows extends Table {
   TextColumn get roastIntensity => textEnum<RoastIntensity>()();
   TextColumn get timezone => text()();
   DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get onboarded => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

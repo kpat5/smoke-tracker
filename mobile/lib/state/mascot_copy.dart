@@ -57,6 +57,15 @@ abstract final class MascotCopy {
         ],
       };
 
+  /// How the persona introduces themselves when the user is choosing one.
+  static String introLine(Personality personality) => switch (personality) {
+    Personality.nonchalant => "Pick me. Or don't. I'll be lying here.",
+    Personality.caring => "Hi. No pressure. I'd like it, though.",
+    Personality.excited => "Me! Pick me! What's it for?",
+    Personality.irritable => "Don't pick me.",
+    Personality.gentleman => "Winston. The pleasure is probably yours.",
+  };
+
   /// Buckets today's [count] into the scenario the mascot reacts to. Shared by
   /// the copy selection and the mascot's tempo.
   static MascotScenario scenarioFor(int count) {
