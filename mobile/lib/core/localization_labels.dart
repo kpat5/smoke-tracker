@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
 import 'constants/personality.dart';
 import 'constants/roast_intensity.dart';
@@ -17,6 +19,17 @@ extension TriggerTagLabel on TriggerTag {
     TriggerTag.alcohol => l10n.triggerAlcohol,
     TriggerTag.custom => custom ?? l10n.triggerCustom,
     TriggerTag.none => l10n.triggerNone,
+  };
+
+  IconData get icon => switch (this) {
+    TriggerTag.stress => Icons.bolt_outlined,
+    TriggerTag.boredom => Icons.hourglass_empty,
+    TriggerTag.social => Icons.people_outline,
+    TriggerTag.afterMeal => Icons.restaurant,
+    TriggerTag.coffee => Icons.coffee_outlined,
+    TriggerTag.alcohol => Icons.local_bar_outlined,
+    TriggerTag.custom => Icons.sell_outlined,
+    TriggerTag.none => Icons.more_horiz,
   };
 }
 

@@ -9,7 +9,7 @@ import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/state/providers.dart';
 
 void main() {
-  testWidgets('the bottom bar carries on the ground colour on Home only', (
+  testWidgets('the bottom bar carries on the ground colour except on Stats', (
     tester,
   ) async {
     final db = AppDatabase(executor: NativeDatabase.memory());
@@ -31,10 +31,17 @@ void main() {
             .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
             .backgroundColor;
     final profile = await db.getProfile();
-    expect(barColor(), PersonaAct.of(profile.personality).floorColor);
+    final ground = PersonaAct.of(profile.personality).floorColor;
+    expect(barColor(), ground);
 
-    await tester.tap(find.text('Stats'));
-    await tester.pump();
-    expect(barColor(), isNull);
+    for (final (tab, color) in [
+      ('Entries', ground),
+      ('Stats', null),
+      ('Settings', ground),
+    ]) {
+      await tester.tap(find.text(tab));
+      await tester.pump();
+      expect(barColor(), color, reason: tab);
+    }
   });
 }

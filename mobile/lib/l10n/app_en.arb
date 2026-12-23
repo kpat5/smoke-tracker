@@ -56,6 +56,7 @@
 
   "entriesEmpty": "Nothing logged yet.",
   "editEntryTitle": "Edit entry",
+  "relativeToday": "Today",
   "relativeYesterday": "Yesterday",
 
   "rangeWeek": "Week",
@@ -73,14 +74,13 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
-  "settingsSectionTracking": "Tracking",
-  "settingsSectionMascot": "Mascot",
-  "settingsSectionData": "Data",
+  "settingsSectionTracking": "The maths",
+  "settingsSectionMascot": "Your company",
+  "settingsSectionData": "Your data",
   "settingsPackPrice": "Pack price",
   "settingsCurrency": "Currency",
   "settingsCigarettesPerPack": "Cigarettes per pack",
   "settingsCostSnapshotNote": "Past entries keep their original cost. Changes apply to new logs only.",
-  "settingsPersonality": "Personality",
   "settingsRoastIntensity": "Roast intensity",
   "settingsExportCsv": "Export data as CSV",
   "settingsDeleteData": "Delete all data",

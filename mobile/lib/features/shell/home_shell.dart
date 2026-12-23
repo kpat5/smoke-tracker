@@ -36,9 +36,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final personality = ref.watch(
       userProfileProvider.select((profile) => profile.valueOrNull?.personality),
     );
-    // Home's ground runs on under the bar, down to the edge of the screen.
+    // The persona's ground runs on under the bar, down to the edge of the
+    // screen. Stats is the one tab without it.
     final ground =
-        _index == 0 && personality != null
+        _tabs[_index] is! StatsScreen && personality != null
             ? PersonaAct.of(personality).floorColor
             : null;
     return Scaffold(

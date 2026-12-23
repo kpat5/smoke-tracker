@@ -125,6 +125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editEntryTitle => 'Edit entry';
 
   @override
+  String get relativeToday => 'Today';
+
+  @override
   String get relativeYesterday => 'Yesterday';
 
   @override
@@ -160,13 +163,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionTracking => 'Tracking';
+  String get settingsSectionTracking => 'The maths';
 
   @override
-  String get settingsSectionMascot => 'Mascot';
+  String get settingsSectionMascot => 'Your company';
 
   @override
-  String get settingsSectionData => 'Data';
+  String get settingsSectionData => 'Your data';
 
   @override
   String get settingsPackPrice => 'Pack price';
@@ -179,9 +182,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCostSnapshotNote => 'Past entries keep their original cost. Changes apply to new logs only.';
-
-  @override
-  String get settingsPersonality => 'Personality';
 
   @override
   String get settingsRoastIntensity => 'Roast intensity';

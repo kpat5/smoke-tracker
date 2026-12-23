@@ -69,6 +69,29 @@ abstract final class MascotCopy {
     Personality.gentleman => "Winston. The pleasure is probably yours.",
   };
 
+  /// What the persona says when they look in on the Entries tab.
+  static String entriesLine(Personality personality, {required bool empty}) =>
+      switch (personality) {
+        Personality.nonchalant =>
+          empty ? "Blank. I relate." : "It's all here. I skimmed it.",
+        Personality.caring =>
+          empty
+              ? "Nothing here yet. I dusted it anyway."
+              : "I put your days in order. Someone had to.",
+        Personality.excited =>
+          empty
+              ? "It's empty! Or I'm holding it wrong."
+              : "I read all of it! What was it about?",
+        Personality.irritable =>
+          empty
+              ? "Blank page. Stop staring at it."
+              : "Snooping on yourself. Classy.",
+        Personality.gentleman =>
+          empty
+              ? "A blank book. How very you."
+              : "Your memoirs. The plot is thin.",
+      };
+
   /// Buckets today's [count] into the scenario the mascot reacts to. Shared by
   /// the copy selection and the mascot's tempo.
   static MascotScenario scenarioFor(int count) {
