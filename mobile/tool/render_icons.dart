@@ -1,15 +1,16 @@
-/// Redraws every app icon: the logo's letters, without the smoke, and with eyes.
-/// Run it from `mobile/` after changing the logo: `flutter test tool/render_icons.dart`
+/// Draws every app icon: an unimpressed puff of smoke on orange. Nothing in it
+/// may look like a cigarette, because of the stores' tobacco rules.
+/// Run it from `mobile/` after a change: `flutter test tool/render_icons.dart`
 library;
 
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/widgets/drag_logo.dart';
 
 void main() {
   testWidgets('render the app icons', (tester) async {
@@ -30,15 +31,15 @@ void main() {
         '$res/drawable-xxxhdpi/ic_launcher_foreground.png',
         432,
         background: null,
-        logoWidth: 0.54,
+        puffHeight: 0.54,
       );
-      // Themed icons are one colour, so the eyes are cut out instead.
+      // Themed icons are one colour, so the white is cut out instead.
       await _png(
         '$res/drawable-xxxhdpi/ic_launcher_monochrome.png',
         432,
         background: null,
-        eyeWhites: false,
-        logoWidth: 0.54,
+        white: false,
+        puffHeight: 0.54,
       );
       // For the Play Console, which rounds the corners itself. The App Store
       // takes its icon from the iOS build.
@@ -46,10 +47,10 @@ void main() {
       await _png('store/google-play-icon.png', 512);
 
       const web = 'web/icons/Icon';
-      await _png('web/favicon.png', 32, corner: 0.2, logoWidth: 0.92);
+      await _png('web/favicon.png', 32, corner: 0.2, puffHeight: 0.94);
       for (final size in [192, 512]) {
         await _png('$web-$size.png', size, corner: 0.2);
-        await _png('$web-maskable-$size.png', size, logoWidth: 0.64);
+        await _png('$web-maskable-$size.png', size, puffHeight: 0.7);
       }
       await _ico('windows/runner/resources/app_icon.ico', [16, 32, 48, 256]);
 
@@ -69,14 +70,14 @@ void main() {
   });
 }
 
-/// Shares are of the icon's width, and [logoWidth] of what [margin] leaves.
+/// Shares are of the icon's size, and [puffHeight] of what [margin] leaves.
 Future<ui.Image> _draw(
   int size, {
   Color? background = AppColors.accent,
-  double logoWidth = 0.8,
+  double puffHeight = 0.84,
   double corner = 0,
   double margin = 0,
-  bool eyeWhites = true,
+  bool white = true,
 }) {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(size.toDouble());
@@ -87,46 +88,81 @@ Future<ui.Image> _draw(
       Paint()..color = background,
     );
   }
-  const letters = DragLogoPainter.letterBounds;
   canvas.translate(0.5, 0.5);
-  canvas.scale(tile.width * logoWidth / letters.width);
-  canvas.translate(-letters.center.dx, -letters.center.dy);
-  for (final (eye, slant) in const [
-    (Offset(134.5, -21), 4.0),
-    (Offset(191.5, -21), -4.0),
-  ]) {
-    _eye(canvas, eye, slant, white: eyeWhites);
-  }
-  canvas.translate(DragLogoPainter.bounds.left, DragLogoPainter.bounds.top);
-  DragLogoPainter(
-    drift: const AlwaysStoppedAnimation(0),
-    smokes: false,
-  ).paint(canvas, DragLogoPainter.bounds.size);
+  canvas.scale(tile.width * puffHeight / _puff.height);
+  canvas.translate(-_puff.center.dx, -_puff.center.dy);
+  // On its own layer, so cutting out the white leaves the background alone.
+  canvas.saveLayer(_puff, Paint());
+  _drawPuff(
+    canvas,
+    white
+        ? (Paint()..color = AppColors.card)
+        : (Paint()..blendMode = BlendMode.clear),
+  );
+  canvas.restore();
   return recorder.endRecording().toImage(size, size);
 }
 
-/// An unimpressed eye in the bowl of a letter. The lid slopes by [slant] either
-/// side of the middle.
-void _eye(Canvas canvas, Offset at, double slant, {required bool white}) {
-  final ink = Paint()..color = AppColors.textPrimary;
+/// The space the puff is drawn in.
+const _puff = Rect.fromLTRB(68, 50, 458, 492);
+
+final _ink = Paint()..color = AppColors.textPrimary;
+
+Paint _line(double width) =>
+    Paint()
+      ..color = AppColors.textPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+
+void _drawPuff(Canvas canvas, Paint white) {
+  const outline = 24;
+  // The smoke is circles run together: a cloud, and the curl it rose from.
+  final smoke = <(Offset, double)>[
+    (const Offset(146, 262), 66),
+    (const Offset(196, 168), 78),
+    (const Offset(306, 150), 88),
+    (const Offset(376, 250), 70),
+    (const Offset(310, 300), 76),
+    (const Offset(212, 306), 72),
+    (const Offset(256, 230), 100),
+    for (var k = 0.0; k <= 1; k += 1 / 120)
+      (
+        Offset(256 + 60 * math.sin(k * math.pi * 1.7), 330 + 134 * k),
+        62 - 46 * math.pow(k, 0.8).toDouble(),
+      ),
+  ];
+  for (final (at, radius) in smoke) {
+    canvas.drawCircle(at, radius + outline / 2, _ink);
+  }
+  for (final (at, radius) in smoke) {
+    canvas.drawCircle(at, radius - outline / 2, white);
+  }
+  _drawEye(canvas, const Offset(218, 226), 14);
+  _drawEye(canvas, const Offset(304, 226), -14);
+  canvas.drawLine(const Offset(236, 310), const Offset(290, 302), _line(16));
+}
+
+/// An eye on the white of the puff, looking sideways from under a lid that
+/// slopes by [slant] either side of the middle.
+void _drawEye(Canvas canvas, Offset at, double slant) {
+  final shape = Rect.fromCenter(center: Offset.zero, width: 66, height: 80);
   canvas.save();
   canvas.translate(at.dx, at.dy);
-  // A little under the letter's own stroke, so no gap shows.
-  canvas.clipPath(
-    Path()
-      ..addOval(Rect.fromCenter(center: Offset.zero, width: 30, height: 35)),
-  );
-  if (white) canvas.drawPaint(Paint()..color = AppColors.card);
-  canvas.drawCircle(const Offset(-3, 2), 7.5, ink);
+  canvas.save();
+  canvas.clipPath(Path()..addOval(shape));
+  canvas.drawCircle(const Offset(8, 6.5), 18, _ink);
   canvas.drawPath(
     Path()..addPolygon([
-      const Offset(-20, -20),
-      const Offset(20, -20),
-      Offset(20, -5 + slant),
-      Offset(-20, -5 - slant),
+      const Offset(-66, -80),
+      const Offset(66, -80),
+      Offset(66, -14 + slant),
+      Offset(-66, -14 - slant),
     ], true),
-    ink,
+    _ink,
   );
+  canvas.restore();
+  canvas.drawOval(shape, _line(9));
   canvas.restore();
 }
 
@@ -134,19 +170,19 @@ Future<void> _png(
   String path,
   int size, {
   Color? background = AppColors.accent,
-  double logoWidth = 0.8,
+  double puffHeight = 0.84,
   double corner = 0,
   double margin = 0,
-  bool eyeWhites = true,
+  bool white = true,
   bool opaque = false,
 }) async {
   final image = await _draw(
     size,
     background: background,
-    logoWidth: logoWidth,
+    puffHeight: puffHeight,
     corner: corner,
     margin: margin,
-    eyeWhites: eyeWhites,
+    white: white,
   );
   File(
     path,

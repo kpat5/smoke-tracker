@@ -16,8 +16,6 @@ bool get _smokes =>
 /// curling off the tail of the "g". The smoke drifts, or holds still under
 /// reduce-motion. Smoke only: nothing here may look like a cigarette, because
 /// Google Play bans featuring tobacco products.
-///
-/// The app icons use the same letters: `tool/render_icons.dart` makes them.
 class DragLogo extends StatefulWidget {
   const DragLogo({super.key, required this.height});
 
@@ -79,9 +77,6 @@ class DragLogoPainter extends CustomPainter {
 
   /// The space the logo is drawn in. The letters stand on y = 0.
   static const Rect bounds = Rect.fromLTRB(0, -146, 254, 42);
-
-  /// The part of [bounds] the letters fill.
-  static const Rect letterBounds = Rect.fromLTRB(3.5, -72.5, 246.5, 38);
 
   static const double _weight = 13;
 
