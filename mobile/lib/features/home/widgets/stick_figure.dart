@@ -1,9 +1,17 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import 'ink_pen.dart';
+
+/// Whether the cast may be shown smoking. Off on Apple devices: App Store
+/// guideline 1.4.3 bans apps that encourage tobacco use, and a smoking
+/// character risks being read that way.
+bool get castSmokes =>
+    defaultTargetPlatform != TargetPlatform.iOS &&
+    defaultTargetPlatform != TargetPlatform.macOS;
 
 enum Mouth { flat, smile, grin, frown, gritted, oh }
 
@@ -176,28 +184,32 @@ class StickFigure {
   }
 
   /// A lit cigarette in the corner of the mouth, tilted up by [angle].
-  /// [length] beyond the usual adds a holder.
+  /// [length] beyond the usual adds a holder. Draws nothing unless
+  /// [castSmokes].
   void drawCigarette(
     InkPen pen, {
     Offset look = Offset.zero,
     double angle = 0.12,
     double length = 20,
-  }) => onHead(pen, () {
-    pen.canvas.translate(pose.facing * 10 + look.dx, 10 + look.dy);
-    pen.canvas.scale(pose.facing, 1);
-    pen.canvas.rotate(-angle);
-    void segment(double from, double to, double width, Color color) =>
-        pen.stroke(
-          [Offset(from, 0), Offset(to, 0)],
-          width: width,
-          color: color,
-          wobble: 0.15,
-        );
-    segment(0, length, 6.6, InkPen.ink);
-    if (length > 20) segment(0, length - 14, 2.4, AppColors.card);
-    segment(length - 14, length - 1, 3.4, AppColors.card);
-    segment(length - 1, length, 3.4, AppColors.accent);
-  });
+  }) {
+    if (!castSmokes) return;
+    onHead(pen, () {
+      pen.canvas.translate(pose.facing * 10 + look.dx, 10 + look.dy);
+      pen.canvas.scale(pose.facing, 1);
+      pen.canvas.rotate(-angle);
+      void segment(double from, double to, double width, Color color) =>
+          pen.stroke(
+            [Offset(from, 0), Offset(to, 0)],
+            width: width,
+            color: color,
+            wobble: 0.15,
+          );
+      segment(0, length, 6.6, InkPen.ink);
+      if (length > 20) segment(0, length - 14, 2.4, AppColors.card);
+      segment(length - 14, length - 1, 3.4, AppColors.card);
+      segment(length - 1, length, 3.4, AppColors.accent);
+    });
+  }
 
   void _drawFace(InkPen pen, Face face) {
     final center = Offset(pose.facing * 6, 0) + face.look;
@@ -226,13 +238,7 @@ class StickFigure {
           eye + const Offset(3, 1),
         ], width: 2.4);
       } else {
-        pen.oval(
-          eye,
-          2.5,
-          4.4 * face.eyesOpen,
-          color: null,
-          fill: InkPen.ink,
-        );
+        pen.oval(eye, 2.5, 4.4 * face.eyesOpen, color: null, fill: InkPen.ink);
         // A lid line makes half-shut eyes read as bored, not small.
         if (face.eyesOpen < 0.7) {
           final lid = eye - Offset(0, 4.4 * face.eyesOpen);
@@ -249,7 +255,11 @@ class StickFigure {
         brow + Offset(-side * 3.5, tilt),
       ], width: 2.6);
     }
-    _drawMouth(pen, center + const Offset(0, 8.5), face.talk > 0.5 ? Mouth.oh : face.mouth);
+    _drawMouth(
+      pen,
+      center + const Offset(0, 8.5),
+      face.talk > 0.5 ? Mouth.oh : face.mouth,
+    );
   }
 
   void _drawMouth(InkPen pen, Offset c, Mouth mouth) {
@@ -295,10 +305,7 @@ class StickFigure {
           fill: AppColors.card,
         );
         for (final x in const [-3.0, 0.0, 3.0]) {
-          pen.stroke([
-            c + Offset(x, -1),
-            c + Offset(x, 4),
-          ], width: 1.4);
+          pen.stroke([c + Offset(x, -1), c + Offset(x, 4)], width: 1.4);
         }
       case Mouth.oh:
         pen.oval(c + const Offset(0, 1), 3, 4, fill: InkPen.ink, width: 1.5);

@@ -92,13 +92,11 @@ class _LogEditorSheetState extends ConsumerState<LogEditorSheet> {
 
     if (_isEdit) {
       await actions.updateLog(
-        widget.existing!.copyWith(
+        widget.existing!.edited(
           occurredAt: _occurredAt,
           triggerTag: _trigger,
           customTagLabel: customLabel,
-          clearCustomTagLabel: customLabel == null,
           note: note,
-          clearNote: note == null,
         ),
       );
     } else {

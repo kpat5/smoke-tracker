@@ -10,6 +10,11 @@ import 'app_spacing.dart';
 abstract final class AppTheme {
   const AppTheme._();
 
+  /// The app's font pairing, bundled in `assets/fonts`: one for headlines and
+  /// big numbers, one for everything else.
+  static const _displayFont = 'Varela Round';
+  static const _bodyFont = 'Mulish';
+
   static ThemeData light() {
     const colorScheme = ColorScheme.light(
       primary: AppColors.accent,
@@ -21,14 +26,10 @@ abstract final class AppTheme {
       error: AppColors.danger,
     );
 
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
-      fontFamily: 'Roboto',
-    );
+    final base = ThemeData(colorScheme: colorScheme, fontFamily: _bodyFont);
 
     return base.copyWith(
+      scaffoldBackgroundColor: AppColors.background,
       textTheme: _textTheme(base.textTheme),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
@@ -36,9 +37,10 @@ abstract final class AppTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: _displayFont,
           color: AppColors.textPrimary,
           fontSize: 24,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
       cardTheme: CardThemeData(
@@ -57,7 +59,11 @@ abstract final class AppTheme {
           disabledBackgroundColor: AppColors.accentSoft,
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: _bodyFont,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
           ),
@@ -80,8 +86,14 @@ abstract final class AppTheme {
         backgroundColor: AppColors.card,
         selectedColor: AppColors.accent,
         side: const BorderSide(color: AppColors.divider),
-        labelStyle: const TextStyle(color: AppColors.textPrimary),
-        secondaryLabelStyle: const TextStyle(color: AppColors.onAccent),
+        labelStyle: const TextStyle(
+          fontFamily: _bodyFont,
+          color: AppColors.textPrimary,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: _bodyFont,
+          color: AppColors.onAccent,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusChip),
         ),
@@ -92,22 +104,24 @@ abstract final class AppTheme {
   static TextTheme _textTheme(TextTheme base) {
     return base.copyWith(
       headlineLarge: base.headlineLarge?.copyWith(
+        fontFamily: _displayFont,
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
       headlineMedium: base.headlineMedium?.copyWith(
+        fontFamily: _displayFont,
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
       titleMedium: base.titleMedium?.copyWith(
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
       bodyMedium: base.bodyMedium?.copyWith(color: AppColors.textPrimary),
       // Muted, spaced-out label used for the small ALL-CAPS captions.
       labelSmall: base.labelSmall?.copyWith(
         color: AppColors.textMuted,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         letterSpacing: 0.8,
       ),
     );

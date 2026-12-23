@@ -1,16 +1,9 @@
-# mobile
+# Drag
 
-A new Flutter project.
+The Flutter app. Logs live in an on-device database (`lib/data`).
 
-## Getting Started
+- Run: `flutter run`
+- Check: `flutter analyze` and `flutter test`
+- After changing `lib/data/tables.dart`: `dart run build_runner build`
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The database isn't set up for the web, so use a phone, emulator or desktop.

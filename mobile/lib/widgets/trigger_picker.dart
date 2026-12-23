@@ -31,7 +31,7 @@ class TriggerPicker extends StatelessWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            for (final tag in [TriggerTag.none, ...TriggerTag.selectable])
+            for (final tag in TriggerTag.values)
               ChoiceChip(
                 label: Text(tag.label(l10n)),
                 selected: selected == tag,
@@ -111,10 +111,7 @@ class _TriggerPickerDialogState extends State<_TriggerPickerDialog> {
             final label = _customLabel.text.trim();
             Navigator.pop(
               context,
-              (
-                _tag,
-                _tag == TriggerTag.custom && label.isNotEmpty ? label : null,
-              ),
+              (_tag, label.isEmpty ? null : label),
             );
           },
           child: Text(l10n.actionSave),

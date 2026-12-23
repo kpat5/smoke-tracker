@@ -96,7 +96,7 @@ abstract class AppLocalizations {
   /// Application name, shown in the app bar
   ///
   /// In en, this message translates to:
-  /// **'Smoke Tracker'**
+  /// **'Drag'**
   String get appTitle;
 
   /// No description provided for @tabHome.
@@ -171,12 +171,6 @@ abstract class AppLocalizations {
   /// **'Log a cigarette'**
   String get quickLogTitle;
 
-  /// No description provided for @quickLogMoreOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'More options'**
-  String get quickLogMoreOptions;
-
   /// No description provided for @quickLogTimeLabel.
   ///
   /// In en, this message translates to:
@@ -242,12 +236,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get actionDelete;
-
-  /// No description provided for @actionEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get actionEdit;
 
   /// No description provided for @actionUndo.
   ///
@@ -410,12 +398,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data'**
   String get settingsSectionData;
-
-  /// No description provided for @settingsCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Currency'**
-  String get settingsCurrency;
 
   /// No description provided for @settingsPackPrice.
   ///

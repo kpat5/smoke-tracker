@@ -6,14 +6,15 @@ import 'providers.dart';
 /// Loads and updates the current [UserProfile].
 class UserController extends AsyncNotifier<UserProfile> {
   @override
-  Future<UserProfile> build() => ref.watch(userRepositoryProvider).getUser();
+  Future<UserProfile> build() => ref.watch(appDatabaseProvider).getProfile();
 
   /// Persists [profile] and reflects it in state.
   Future<void> save(UserProfile profile) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(userRepositoryProvider).updateUser(profile),
-    );
+    state = await AsyncValue.guard(() async {
+      await ref.read(appDatabaseProvider).saveProfile(profile);
+      return profile;
+    });
   }
 }
 

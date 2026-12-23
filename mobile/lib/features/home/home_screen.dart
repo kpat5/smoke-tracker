@@ -31,17 +31,22 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
-    final todayAsync = ref.watch(todayLogsProvider);
+    final entries = ref.watch(entriesProvider).valueOrNull ?? const [];
 
     return Scaffold(
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => SafeArea(child: Center(child: Text('$e'))),
         data: (profile) {
-          final logs = todayAsync.valueOrNull ?? const <LogEntry>[];
-          final count = logs.length;
-          final spend = logs.fold<double>(0, (sum, e) => sum + e.costSnapshot);
-          return _HomeBody(profile: profile, count: count, spend: spend);
+          final now = DateTime.now();
+          final today = entries.where(
+            (e) => DateUtils.isSameDay(e.occurredAt, now),
+          );
+          return _HomeBody(
+            profile: profile,
+            count: today.length,
+            spend: today.fold(0, (sum, e) => sum + e.costSnapshot),
+          );
         },
       ),
     );
@@ -70,13 +75,15 @@ class _HomeBody extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final priceOverride = ref.read(quickLogPriceOverrideProvider);
     final (trigger, customTagLabel) = ref.read(quickLogTriggerProvider);
-    final created = await ref.read(logActionsProvider).logCigarette(
-      occurredAt: DateTime.now(),
-      createdVia: CreatedVia.quick,
-      costOverride: priceOverride,
-      trigger: trigger,
-      customTagLabel: trigger == TriggerTag.custom ? customTagLabel : null,
-    );
+    final created = await ref
+        .read(logActionsProvider)
+        .logCigarette(
+          occurredAt: DateTime.now(),
+          createdVia: CreatedVia.quick,
+          costOverride: priceOverride,
+          trigger: trigger,
+          customTagLabel: customTagLabel,
+        );
     // The overrides only ever apply to the log they were set for.
     ref.read(quickLogPriceOverrideProvider.notifier).state = null;
     ref.read(quickLogTriggerProvider.notifier).state = (TriggerTag.none, null);
@@ -87,8 +94,8 @@ class _HomeBody extends ConsumerWidget {
           content: Text(l10n.snackLogged),
           action: SnackBarAction(
             label: l10n.actionUndo,
-            onPressed: () =>
-                ref.read(logActionsProvider).deleteLog(created.logId),
+            onPressed:
+                () => ref.read(logActionsProvider).deleteLog(created.logId),
           ),
         ),
       );
@@ -134,11 +141,10 @@ class _HomeBody extends ConsumerWidget {
     final priceOverride = ref.watch(quickLogPriceOverrideProvider);
     final price = priceOverride ?? profile.costPerCigarette;
     final (triggerTag, triggerCustomLabel) = ref.watch(quickLogTriggerProvider);
-    final triggerLabel = switch (triggerTag) {
-      TriggerTag.none => l10n.quickLogTriggerLabel,
-      TriggerTag.custom => triggerCustomLabel ?? triggerTag.label(l10n),
-      _ => triggerTag.label(l10n),
-    };
+    final triggerLabel =
+        triggerTag == TriggerTag.none
+            ? l10n.quickLogTriggerLabel
+            : triggerTag.label(l10n, triggerCustomLabel);
 
     return ColoredBox(
       color: act.skyColor,
@@ -192,8 +198,7 @@ class _HomeBody extends ConsumerWidget {
                                   style: theme.textTheme.titleMedium,
                                 ),
                                 SizedBox(
-                                  height:
-                                      _speechRoom + extraSky + stageHeight,
+                                  height: _speechRoom + extraSky + stageHeight,
                                 ),
                               ],
                             ),
